@@ -4,11 +4,13 @@
 
 [项目首页](../README.md) · [回执对比实测](field-test.md) · [双角色示例](../examples/two_agents.py)
 
-适用于 LIVING FLOW 0.1.0，安装包名为 `jiuliu-agent-flow`。你可以从命令行操作，也可以把 Python 接口嵌进自己的程序。不同进程只需指向同一台机器上的同一个本地数据库文件。
+适用于 LIVING FLOW 0.2.0，安装包名为 `jiuliu-agent-flow`。你可以从命令行操作，也可以把 Python 接口嵌进自己的程序。本章的本地模式要求不同进程指向同一台机器上的同一个数据库文件。另见 [Agent SDK、Temporal 服务与 Worker 接入](connect.md)。
 
 ## 1. 安装
 
-使用 Python 3.11 或更高版本，确认自带 `sqlite3`。从 [v0.1.0 发布页](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.1.0) 下载 `jiuliu_agent_flow-0.1.0-py3-none-any.whl` 和同版源码。解压源码，把 wheel 放在包含 `examples` 和 `tests` 的目录中。在此目录打开终端。
+**只想试用工作台**，按[项目首页](../README.md)下载并完整解压任一联合包，使用包内启动器即可。两个包都包含协作引擎和知识库，wheel 位于 `JiuliuStudio/packages/`，无需单独下载。
+
+**开发者运行下文示例**，准备 Python 3.11 或更新版本，确认自带 `sqlite3`。另取[协作仓 0.2.0 源码](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/archive/refs/tags/v0.2.0.zip)，解压并进入包含 `examples`、`docs` 和 `tests` 的源码根目录。将联合包中 `JiuliuStudio/packages/` 下两个后缀为 `.whl` 的文件复制到此目录。下文所有安装和测试命令均从此处运行。
 
 Windows PowerShell 可以这样创建并激活虚拟环境。
 
@@ -24,16 +26,27 @@ python3 -m venv .venv
 . .venv/bin/activate
 ```
 
-不能激活环境时，可将文中的 `python` 换成 `.\.venv\Scripts\python.exe` 或 `.venv/bin/python`。安装和示例都不调用外部服务。
+不能激活环境时，可将文中的 `python` 换成 `.\.venv\Scripts\python.exe` 或 `.venv/bin/python`。本章所示基础安装和本地示例都不调用外部服务。
 
 ```sh
-python -m pip install --no-index --no-deps ./jiuliu_agent_flow-0.1.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./jiuliu_agent_flow-0.2.0-py3-none-any.whl
 python -m jiuliu_agent_flow --version
 python -I -B examples/two_agents.py
 python -I -B examples/compare_receipts.py
 ```
 
-预期版本号为 `0.1.0`。两个示例分别以 `example01 done writer revision 2` 和 `attempts=22 stored=19 status=done` 结束。示例使用临时数据库，前者在同一进程中重开连接，后者会启动两个顺序运行的子进程。安装包也提供 `jiuliu-agent-flow` 命令，与 `python -m jiuliu_agent_flow` 等效。
+预期版本号为 `0.2.0`。两个示例分别以 `example01 done writer revision 2` 和 `attempts=22 stored=19 status=done` 结束。示例使用临时数据库，前者在同一进程中重开连接，后者会启动两个顺序运行的子进程。安装包也提供 `jiuliu-agent-flow` 命令，与 `python -m jiuliu_agent_flow` 等效。
+
+### 打开模拟企业工作台
+
+工作台还需要 `jiuliu_knowledge-0.2.0-py3-none-any.whl`。在上述同一虚拟环境中执行以下命令。
+
+```sh
+python -m pip install --no-index --no-deps ./jiuliu_knowledge-0.2.0-py3-none-any.whl
+python -m jiuliu_agent_flow.studio
+```
+
+也可执行 `jiuliu-studio`。按终端中的本机地址访问，Ctrl+C 停止。默认数据目录是当前工作目录下的 `studio-data`。不要把真实业务数据放入模拟环境。安装 `temporal` 可选依赖后，工作台仍默认使用本地 SQLite。通过包内 `Start.cmd` 或 `Start.command` 启动时，数据目录默认为 `JiuliuStudio/data`。两种方式使用不同目录，下文的命令行示例也使用自己的文件。
 
 ## 2. 从命令行完成一项任务
 
@@ -154,7 +167,7 @@ with Flow("lesson-revision.sqlite") as flow:
 
 ## 6. 运行测试或从源码构建
 
-安装好 wheel 后，在源码根目录执行以下命令。测试只使用合成数据和临时本地文件。
+安装好 wheel 后，在源码根目录执行以下命令。普通测试使用合成数据、临时本地文件和回环端口。未安装配套知识库时，相关工作台测试会跳过。需要本地 Temporal CLI 的测试默认跳过，启用方法见[工作流重启验证](connect.md)及[工作台重启验证](studio-temporal.md)。
 
 ```sh
 python -I -B -m unittest discover -s tests -p "test_*.py" -v

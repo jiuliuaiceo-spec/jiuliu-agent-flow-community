@@ -127,7 +127,7 @@ def status(nodes):
 def public(raw, now):
     """Compute clock-based hints at the read boundary. No scheduled wake or resend."""
     value = copy.deepcopy(raw)
-    value.pop("_digests")
+    value.pop("_digests", None)
     for n in value["nodes"].values():
         deadline = next_due(n)
         n["next_reminder_at"] = stamp(deadline) if deadline else None

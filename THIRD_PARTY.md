@@ -1,10 +1,16 @@
-# LIVING FLOW 的组件边界
+# 运行组件与第三方许可
 
-本项目使用 Python 的 sqlite3 接口和本地事件记录。它不包含 Temporal 服务端、Python SDK、工作进程、模型、企业身份或消息传输服务，不要求安装 Temporal。使用者如自行连接 [Temporal](https://github.com/temporalio/temporal) 或其 [Python SDK](https://github.com/temporalio/sdk-python)，需另行按所用版本核对上游授权。
+LIVING FLOW 0.2.0 的协作库使用 Python 标准库和 `sqlite3`。本项目的代码许可见 [Apache-2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)。第三方软件和使用者的数据保留各自适用的授权条件。
 
-## 运行与构建
+## 联合工作台
 
-- 0.1.0 的 Python 安装包仅使用本包和 Python 标准库，没有第三方 Python 运行依赖。Python 解释器与 SQLite 由用户的环境提供，未打入本仓发行包。
-- 解释器和数据库的上游说明见 [Python 许可](https://docs.python.org/3/license.html) 与 [SQLite 的版权说明](https://www.sqlite.org/copyright.html)。
-- 源码构建使用 [uv_build](https://github.com/astral-sh/uv)。构建工具不随本项目分发。
-- 样例使用虚构材料。Apache-2.0 适用于本项目有权许可的内容，不改变其他软件或用户数据的授权。
+- 两种联合包均含 `jiuliu-agent-flow` 和 `jiuliu-knowledge` 的同版本程序与 wheel。工作台同时使用两者。基础协作库可单独安装。
+- 解释器和数据库由使用者的运行环境提供。参见 [Python 许可](https://docs.python.org/3/license.html)和 [SQLite 版权说明](https://www.sqlite.org/copyright.html)。
+- Windows 轻量包提供可选准备工具。用户确认后才从官方来源获取 Python 嵌入版及按需选取的 lxml、pypdf、python-docx、typing_extensions。下载的组件保留各自声明。[版本、下载来源和许可入口](docs/windows-local.md)
+- 工作台不附带模型权重或第三方推理账号。自选模型服务的数据处理和使用许可由服务提供方规定。[发送范围](docs/model.md)
+
+## 构建与可选部署
+
+- 源码构建使用 [uv_build](https://github.com/astral-sh/uv)。运行本地示例无需安装该构建工具。
+- 使用 `[temporal]` 选项时，包管理器另行获取 [Temporal Python SDK](https://github.com/temporalio/sdk-python)（`temporalio>=1.38,<2`）及其依赖。测试使用的 SDK 1.38.0 标明 MIT 许可。项目提供适配代码，未将上游 SDK、[服务端](https://github.com/temporalio/temporal)或 [CLI](https://github.com/temporalio/cli) 打入 wheel。
+- Docker 部署需要自行准备容器运行环境和镜像。请依照实际使用的组件版本核对许可及第三方声明。[部署说明](deploy/README.md)
