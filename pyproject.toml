@@ -1,0 +1,25 @@
+[build-system]
+requires = ["uv_build>=0.12.9,<0.13"]
+build-backend = "uv_build"
+
+[project]
+name = "jiuliu-agent-flow"
+version = "0.1.0"
+description = "Local event journal for task receipts and multi-agent coordination"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md"]
+authors = [{ name = "玖陆智能科技（内蒙古）有限公司" }]
+
+[project.urls]
+Repository = "https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community"
+Documentation = "https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.1.0/docs/guide.md"
+Issues = "https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/issues"
+
+[project.scripts]
+jiuliu-agent-flow = "jiuliu_agent_flow.__main__:main"
+
+[tool.uv.build-backend]
+source-include = ["examples/**", "tests/**", "docs/**", "CHANGELOG.md"]
