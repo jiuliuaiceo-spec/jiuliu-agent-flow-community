@@ -10,6 +10,17 @@
 
 ![联合工作台首页，可从这里开始续保演练或继续原任务](docs/screenshots/home.png)
 
+## 老板手记 · 如果老板不催，公司靠什么运转？
+
+我管着三家公司，同时用着好几个 AI。后来我发现，负责在几个窗口之间跑腿的那个人，是我。
+
+1. [如果老板不催，公司靠什么运转？](docs/stories/01-without-reminders.md)
+2. [去年我特批了一次，怎么就成了公司规定？](docs/stories/02-living-knowledge.md)
+3. [AI 干到一半，系统报超时，老板该不该再派一次？](docs/stories/03-living-flow.md)
+4. [企业的事都进了 ERP，为什么还要靠老板追？](docs/stories/04-living-os.md)
+
+[图文目录](docs/stories/README.md)　·　[下载完整 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/heads/main/docs/stories/jiuliu-living-os-0.2.0.pdf)　·　[在线阅读](docs/stories/jiuliu-living-os-0.2.0.pdf)
+
 ## 先打开工作台
 
 完整解压，进入 `JiuliuStudio` 目录。请用包内虚构资料演练。
