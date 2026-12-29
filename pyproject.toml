@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "jiuliu-agent-flow"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local multi-agent SDK with an optional Temporal workflow adapter"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,4 +27,4 @@ jiuliu-flow-worker = 'jiuliu_agent_flow.temporal:main'
 jiuliu-agent-flow = "jiuliu_agent_flow.__main__:main"
 
 [tool.uv.build-backend]
-source-include = ["examples/**", "tests/**", "docs/**", "deploy/**", "deploy/.dockerignore", "CHANGELOG.md"]
+source-include = ["examples/**", "tests/**", "docs/*.md", "docs/*.py", "docs/*.svg", "docs/screenshots/*.png", "deploy/**", "deploy/.dockerignore", "CHANGELOG.md"]

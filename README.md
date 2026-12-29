@@ -1,8 +1,8 @@
 # LIVING FLOW · 玖陆AI 企业神经系统
 
-**多 Agent 协作引擎社区版 0.2.0**　·　LIVING OS 企业生命系统　·　[Apache-2.0](LICENSE)
+**多 Agent 协作引擎社区版 0.3.0**　·　LIVING OS 企业生命系统　·　[Apache-2.0](LICENSE)
 
-[下载 Windows 轻量版](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.2.0/Jiuliu-Studio-0.2.0-windows-light.zip)　｜　[下载开发包](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.2.0/Jiuliu-Studio-0.2.0-developer.zip)　｜　[版本说明](CHANGELOG.md)
+[下载 Windows 轻量版](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.3.0/Jiuliu-Studio-0.3.0-windows-light.zip)　｜　[下载开发包](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.3.0/Jiuliu-Studio-0.3.0-developer.zip)　｜　[版本说明](CHANGELOG.md)
 
 两个包都包含协作引擎、知识库和同一套联合工作台。**选一个下载即可**，无需再从知识库项目下载一次。工作台默认离线，无需模型账号。
 
@@ -10,16 +10,22 @@
 
 ![联合工作台首页，可从这里开始续保演练或继续原任务](docs/screenshots/home.png)
 
-## 老板手记 · 如果老板不催，公司靠什么运转？
+## 从一条制度到一张完成的任务单
+
+演练里有两位 Agent。查证 Agent 找到本单适用的制度和岗位，核验 Agent 对照材料给出缺项或齐备的结果。老板可以打开引用核实原文，再决定退回或验收。默认由本地规则完成演练，模型建议是可选项。
+
+[企业架构深度版 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.3.0/docs/depth/enterprise-architecture.pdf)　·　[企业记忆系统 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.3.0/docs/depth/living-knowledge.pdf)　·　[企业神经系统 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.3.0/docs/depth/living-flow.pdf)
+
+## 老板手记（0.2.0 存档） · 如果老板不催，公司靠什么运转？
 
 我管着三家公司，同时用着好几个 AI。后来我发现，负责在几个窗口之间跑腿的那个人，是我。
 
-1. [如果老板不催，公司靠什么运转？](docs/stories/01-without-reminders.md)
-2. [去年我特批了一次，怎么就成了公司规定？](docs/stories/02-living-knowledge.md)
-3. [AI 干到一半，系统报超时，老板该不该再派一次？](docs/stories/03-living-flow.md)
-4. [企业的事都进了 ERP，为什么还要靠老板追？](docs/stories/04-living-os.md)
+1. [如果老板不催，公司靠什么运转？](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/stories/01-without-reminders.md)
+2. [去年我特批了一次，怎么就成了公司规定？](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/stories/02-living-knowledge.md)
+3. [AI 干到一半，系统报超时，老板该不该再派一次？](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/stories/03-living-flow.md)
+4. [企业的事都进了 ERP，为什么还要靠老板追？](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/stories/04-living-os.md)
 
-[图文目录](docs/stories/README.md)　·　[下载完整 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/heads/main/docs/stories/jiuliu-living-os-0.2.0.pdf)　·　[在线阅读](docs/stories/jiuliu-living-os-0.2.0.pdf)
+[图文目录](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/stories/README.md)　·　[下载完整 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/heads/main/docs/stories/jiuliu-living-os-0.2.0.pdf)　·　[在线阅读](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/stories/jiuliu-living-os-0.2.0.pdf)
 
 ## 先打开工作台
 
@@ -43,6 +49,8 @@
 
 想了解核验依据从哪里来，可以打开[关系图谱](docs/screenshots/graph.png)，查看制度引用了哪份岗位分工、替代了哪个旧版本。若引用版本在验收前发生变化，需要退回原单，按当前版本重新查证。
 
+![同号续办，核验 Agent 指出缺件，老板决定是否退回](docs/screenshots/missing.png)
+
 ## 用自己的模型辅助研判
 
 打开 **模型设置**，填入兼容 Chat Completions 的服务地址、模型名和可选密钥。查证后点击 **预览任务研判**，核对目标地址、问题和摘录。只有你确认本次发送后，工作台才会请求模型。也可以在知识库问“续保应该提前多少天？”，沿回答附带的引用回查原文。
@@ -63,7 +71,7 @@
 两个 Python 安装包都在解压后的 `JiuliuStudio/packages/`。只需协作库时，在虚拟环境中进入 `JiuliuStudio` 目录，运行以下命令。
 
 ```sh
-python -m pip install --no-index --no-deps ./packages/jiuliu_agent_flow-0.2.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./packages/jiuliu_agent_flow-0.3.0-py3-none-any.whl
 python -m jiuliu_agent_flow --version
 ```
 

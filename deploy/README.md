@@ -1,6 +1,6 @@
 # 玖陆AI · 栖云示例车队
 
-**LIVING OS 社区版 0.2.0** 知识库 LIVING KNOWLEDGE 与协作引擎 LIVING FLOW 的本地联合工作台。示例业务、材料、角色和车辆全部虚构。程序在本机实际存储文档和回执。两名 Agent 在本地运行规则。可另行配置模型，预览并同意后才向指定服务发送问题和摘录。模型无法推进任务或代替人审批。
+**LIVING OS 社区版 0.3.0** 知识库 LIVING KNOWLEDGE 与协作引擎 LIVING FLOW 的本地联合工作台。示例业务、材料、角色和车辆全部虚构。程序在本机实际存储文档和回执。两名 Agent 在本地运行规则。可另行配置模型，预览并同意后才向指定服务发送问题和摘录。模型无法推进任务或代替人审批。
 
 ## 先选一个压缩包
 
@@ -42,11 +42,11 @@ Windows 轻量版和开发包都能运行同一个工作台，下载其中一个
 
 ## 查看界面和接入示例
 
-- [星球首页和任务协作](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/tree/v0.2.0)
-- [文档、版本与第二层知识图谱](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community/tree/v0.2.0)
-- [模型配置与发送范围](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.2.0/docs/model.md)
-- [本地 Temporal 模式](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.2.0/docs/studio-temporal.md)
+- [星球首页和任务协作](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/tree/v0.3.0)
+- [文档、版本与第二层知识图谱](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community/tree/v0.3.0)
+- [模型配置与发送范围](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/model.md)
+- [本地 Temporal 模式](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/docs/studio-temporal.md)
 
 ## 从两个 wheel 重新组装
 
-在协作仓源码根目录执行 `python deploy/assemble.py ./wheels ./studio-bundle`。wheels 中须包含两个 0.2.0 版的 py3-none-any.whl，先核验发行摘要。目标目录须尚不存在。进入新目录运行 Start.cmd、Start.command 或 Docker Compose。该命令仅组装通用基础版，不捆绑解释器、Office 或 Temporal。
+在协作仓源码根目录执行 `python deploy/assemble.py ./wheels ./studio-bundle`。wheels 中须包含两个 0.3.0 版的 py3-none-any.whl，先核验发行摘要。目标目录须尚不存在。进入新目录运行 Start.cmd、Start.command 或 Docker Compose。该命令仅组装通用基础版，不捆绑解释器、Office 或 Temporal。

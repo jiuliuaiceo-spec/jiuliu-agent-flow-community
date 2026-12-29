@@ -163,7 +163,7 @@ def main():
         except ValueError as exc:
             sys.exit(str(exc))
         except ImportError:
-            sys.exit("请同时安装 0.2.0 的 jiuliu-knowledge 与 jiuliu-agent-flow。")
+            sys.exit("请同时安装 0.3.0 的 jiuliu-knowledge 与 jiuliu-agent-flow。")
         except OSError:
             sys.exit("启动失败，请检查端口占用与数据目录权限。")
         with server:

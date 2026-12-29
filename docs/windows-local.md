@@ -1,6 +1,6 @@
 # Windows 轻量版如何在本机准备运行环境
 
-[下载 Windows 轻量版 0.2.0](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.2.0/Jiuliu-Studio-0.2.0-windows-light.zip)。完整解压后进入 `JiuliuStudio` 目录。轻量版已包含知识库、协作引擎、启动器和可选准备工具。两个 Python 安装包位于 `packages`，直接使用启动器时无需手动安装。Python 解释器及 文字型 PDF、DOCX 解析组件由你决定是否另行获取。准备工具仅面向 Windows x64，使用 Windows PowerShell 5.1。无需管理员权限，不改系统 Python、PATH、注册表或脚本执行策略。
+[下载 Windows 轻量版 0.3.0](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.3.0/Jiuliu-Studio-0.3.0-windows-light.zip)。完整解压后进入 `JiuliuStudio` 目录。轻量版已包含知识库、协作引擎、启动器和可选准备工具。两个 Python 安装包位于 `packages`，直接使用启动器时无需手动安装。Python 解释器及 文字型 PDF、DOCX 解析组件由你决定是否另行获取。准备工具仅面向 Windows x64，使用 Windows PowerShell 5.1。无需管理员权限，不改系统 Python、PATH、注册表或脚本执行策略。
 
 ## 选择一种方式
 

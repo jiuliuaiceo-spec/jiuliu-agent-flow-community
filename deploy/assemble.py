@@ -16,10 +16,10 @@ def assemble(wheels, target):
     (target/"Start.command").chmod(0o755)
     (target/"packages").mkdir()
     for pkg in ("jiuliu_knowledge", "jiuliu_agent_flow"):
-        src = wheels / (pkg + "-0.2.0-py3-none-any.whl")
+        src = wheels / (pkg + "-0.3.0-py3-none-any.whl")
         with ZipFile(src) as z:
             for item in z.namelist():
-                allowed = (pkg + "/", pkg + "-0.2.0.dist-info/")
+                allowed = (pkg + "/", pkg + "-0.3.0.dist-info/")
                 if not item.startswith(allowed) or ".." in item.split("/") or "\\" in item or ":" in item:
                     raise ValueError("Unexpected wheel entry")
             z.extractall(target / "app")

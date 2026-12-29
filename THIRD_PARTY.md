@@ -1,6 +1,6 @@
 # 运行组件与第三方许可
 
-LIVING FLOW 0.2.0 的协作库使用 Python 标准库和 `sqlite3`。本项目的代码许可见 [Apache-2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)。第三方软件和使用者的数据保留各自适用的授权条件。
+LIVING FLOW 0.3.0 的协作库使用 Python 标准库和 `sqlite3`。本项目的代码许可见 [Apache-2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)。第三方软件和使用者的数据保留各自适用的授权条件。
 
 ## 联合工作台
 
