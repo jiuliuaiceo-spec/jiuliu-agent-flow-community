@@ -1,16 +1,20 @@
 # LIVING FLOW · 玖陆AI 企业神经系统
 
-**社区版 0.4.0**　·　Copyright 2026 玖陆智能科技（内蒙古）有限公司　·　[Apache-2.0](LICENSE)
+**社区版 0.4.1**　·　Copyright 2026 玖陆智能科技（内蒙古）有限公司　·　[Apache-2.0](LICENSE)
 
 [玖陆 AI · 生命系统](https://github.com/jiuliuaiceo-spec/living-os)　/　[企业记忆系统](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community)　/　[企业神经系统](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community)
+
+![生命系统星球首页实录，光丝随拖动旋转，四个角色环绕主星](docs/screenshots/v041/living-os.gif)
+
+**星球首页实机录屏**　上图会循环播放，无需安装。点星球进入协作工作台，或选「开始续保演练」，看老板、员工和两位 Agent 怎样接手同一笔任务。实际操作需启动本地工作台。可在首页底部暂停动效，进入业务页面后动画自动停止。
 
 ## 10 分钟，不写代码，把一条采购制度变成能办完的流程
 
 我给公司定了条规矩，单笔采购达到 5000 元，要拿两份报价给财务主管复核。现在员工申请买一台 6800 元的打印设备，只交了一份报价。**谁能发现少了材料？员工补齐以后，上一轮为什么退回，还能查得到吗？**
 
-在 0.4.0 里，用自己的企业名称、部门和岗位就能试。一个 Agent 查制度，另一个对清单，最后由人确认。两份练习资料、知识库和协作引擎都在一个压缩包内。默认本地运行，不需要模型账号。
+在 0.4.1 里，用自己的企业名称、部门和岗位就能试。一个 Agent 查制度，另一个对清单，最后由人确认。两份练习资料、知识库和协作引擎都在一个压缩包内。默认本地运行，不需要模型账号。
 
-[跟着实机截图操作](docs/quickstart.md)　·　[查看版本说明](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.4.0)
+[跟着实机截图操作](docs/quickstart.md)　·　[查看版本说明](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.4.1)
 
 ![青屿办公用品公司的企业空间，两份资料、两位 Agent 和一条自行配置的采购流程](docs/screenshots/v040/hub.png)
 
@@ -60,10 +64,10 @@
 
 [老板手记 · 四篇在线阅读](docs/stories/README.md)　·　[协作架构分册](docs/depth/living-flow.pdf)　·　[企业架构深度版](docs/depth/enterprise-architecture.pdf)　·　[第三方组件](THIRD_PARTY.md)
 
-## 下载联合工作台 0.4.0
+## 下载联合工作台 0.4.1
 
 两个社区仓库的同名压缩包内容一致。任选其一，解压到新的可写目录，保留旧版和原数据。Windows x64 缺少运行环境时按提示选择 1，导入 Word 和文字型 PDF 选 2。核对来源后输入 `DOWNLOAD`，完成后再双击启动。[Windows 说明](docs/windows-local.md)
 
-**[下载 Windows 轻量版](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.0/Jiuliu-Studio-0.4.0-windows-light.zip)**　·　**[下载开发包](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.0/Jiuliu-Studio-0.4.0-developer.zip)**
+**[下载 Windows 轻量版](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.1/Jiuliu-Studio-0.4.1-windows-light.zip)**　·　**[下载开发包](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.1/Jiuliu-Studio-0.4.1-developer.zip)**
 
 Copyright 2026 玖陆智能科技（内蒙古）有限公司　·　[版权声明](NOTICE)　·　[Apache-2.0](LICENSE)

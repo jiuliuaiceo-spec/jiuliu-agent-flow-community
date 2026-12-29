@@ -25,6 +25,17 @@ class StudioAssetsTests(unittest.TestCase):
                 if path.endswith(".css"):
                     self.assertEqual(kind, "text/css")
 
+    def test_interactive_orbit_is_bundled_for_offline_use(self):
+        js = (HERE / "orbit.js").read_text(encoding="utf8")
+        for name in ("stellar.js", "nebula-motion.js", "life.js"):
+            self.assertIn("./" + name, js)
+            self.assertEqual(ASSETS["/" + name], (name, "text/javascript"))
+            visual = (HERE / name).read_text(encoding="utf8")
+            self.assertNotRegex(visual, r"https?://|\bfetch\s*\(")
+        self.assertEqual(ASSETS["/sky.webp"], ("sky.webp", "image/webp"))
+        self.assertEqual((HERE / "sky.webp").read_bytes()[8:12], b"WEBP")
+        self.assertIn("url(sky.webp)", (HERE / "orbit.css").read_text(encoding="utf8"))
+
     def test_public_credits_are_opt_in(self):
         html = (HERE / "index.html").read_text(encoding="utf8")
         self.assertIn("© 2026 玖陆智能科技（内蒙古）有限公司", html)

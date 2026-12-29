@@ -2,15 +2,17 @@
 
 [玖陆 AI · 生命系统](https://github.com/jiuliuaiceo-spec/living-os)　/　[企业记忆系统](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community)　/　[企业神经系统](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community)
 
-**10 分钟练习 · 社区版 0.4.0**　一个压缩包，一家虚构公司，两份制度资料，两位 Agent。无需编程或购买模型。先准备一台 Windows x64 电脑和可写目录，按以下顺序试一次。时间为操作建议，首次下载组件可能更久。
+**10 分钟练习 · 社区版 0.4.1**　一个压缩包，一家虚构公司，两份制度资料，两位 Agent。无需编程或购买模型。先准备一台 Windows x64 电脑和可写目录，按以下顺序试一次。时间为操作建议，首次下载组件可能更久。
 
 ## 0–2 分钟　启动，创建企业
 
-1. 在[发布页](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.4.0)取 **Jiuliu-Studio-0.4.0-windows-light.zip**。请完整解压，不要在压缩包预览中启动。GitHub 自动生成的 Source code 用于阅读源码。
+1. 在[发布页](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.4.1)取 **Jiuliu-Studio-0.4.1-windows-light.zip**。请完整解压，不要在压缩包预览中启动。GitHub 自动生成的 Source code 用于阅读源码。
 2. 双击 `JiuliuStudio/Start.cmd`。如果启动器提示缺 Python，请按说明选 1 获取运行环境，或选 2 加上 DOCX 和文字型 PDF 支持，确认官方来源后输入 `DOWNLOAD`。完成后再启动。[遇到启动问题](windows-local.md)
 3. 在星球下方点击 **创建我的企业**。例子中输入「青屿办公用品公司」「采购部」「采购专员」「财务主管」。点「创建并进入」。经办和复核要分岗。进入新企业应是 0 份资料、0 位 Agent、0 条流程。
 
-![星球首页和创建我的企业的入口](screenshots/v040/home.png)
+![星球首页实录，中央为创建企业和续保演练入口](screenshots/v041/living-os.gif)
+
+左右拖动星球可旋转，单击可进入协作工作台。要搭建自己的企业，请点「创建我的企业」。首页底部可暂停动画。启用系统的减少动态效果设置后，工作台会显示静态星球。
 
 ## 2–4 分钟　把自己的制度放进知识库
 

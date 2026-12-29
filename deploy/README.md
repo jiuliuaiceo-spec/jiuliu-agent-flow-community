@@ -1,6 +1,6 @@
 # 玖陆AI · 企业协作工作台
 
-**LIVING OS 社区版 0.4.0** 将企业知识库 LIVING KNOWLEDGE 和协作引擎 LIVING FLOW 放进同一个本地工作台。你可以从空白企业起步，导入制度，配置两位 Agent，把查证、核验、补件和人工复核串成自己的第一条流程。离线即可运行，模型只提供参考意见。
+**LIVING OS 社区版 0.4.1** 将企业知识库 LIVING KNOWLEDGE 和协作引擎 LIVING FLOW 放进同一个本地工作台。你可以从空白企业起步，导入制度，配置两位 Agent，把查证、核验、补件和人工复核串成自己的第一条流程。离线即可运行，模型只提供参考意见。
 
 ## 先选一个压缩包
 
@@ -76,9 +76,9 @@ Windows 轻量版和开发包都能运行同一个工作台，下载其中一个
 
 ## 从两个 wheel 重新组装
 
-在协作仓源码根目录执行 `python deploy/assemble.py ./wheels ./studio-bundle`。wheels 中须包含两个 0.4.0 版的 py3-none-any.whl，先核验发行摘要。目标目录须尚不存在。进入新目录运行 Start.cmd、Start.command 或 Docker Compose。该命令仅组装通用基础版，不捆绑解释器、Office 或 Temporal。
+在协作仓源码根目录执行 `python deploy/assemble.py ./wheels ./studio-bundle`。wheels 中须包含两个 0.4.1 版的 py3-none-any.whl，先核验发行摘要。目标目录须尚不存在。进入新目录运行 Start.cmd、Start.command 或 Docker Compose。该命令仅组装通用基础版，不捆绑解释器、Office 或 Temporal。
 
 ## 项目入口和版权
 
 Copyright 2026 玖陆智能科技（内蒙古）有限公司。自有代码采用 Apache-2.0，原始许可与第三方说明随包提供，见 licenses 文件夹。
-[生命系统](https://github.com/jiuliuaiceo-spec/living-os) · [企业记忆系统](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community) · [企业神经系统](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community) · [图文操作指南](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.4.0/docs/quickstart.md)
+[生命系统](https://github.com/jiuliuaiceo-spec/living-os) · [企业记忆系统](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community) · [企业神经系统](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community) · [图文操作指南](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.4.1/docs/quickstart.md)
