@@ -17,6 +17,10 @@ ASSETS = {"/enterprise.js": ("enterprise.js", "text/javascript"),
           "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/graph.js": ("graph.js", "text/javascript"), "/graph.css": ("graph.css", "text/css"),
           "/orbit.js": ("orbit.js", "text/javascript"), "/orbit.css": ("orbit.css", "text/css"),
+          "/stellar.js": ("stellar.js", "text/javascript"),
+          "/life.js": ("life.js", "text/javascript"),
+          "/nebula-motion.js": ("nebula-motion.js", "text/javascript"),
+          "/sky.webp": ("sky.webp", "image/webp"),
           "/app.css": ("app.css", "text/css"), "/mark.svg": ("mark.svg", "image/svg+xml")}
 
 

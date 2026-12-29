@@ -20,7 +20,6 @@ body:not(.landing) {
   background:radial-gradient(ellipse at 75% 3%,#eaf4ff,transparent 65%),
              linear-gradient(116deg,#f5f9ff,#eef5ff 65%,#f3fbfd) fixed;
 }
-body:not(.landing) #sky { visibility:hidden }
 body:not(.landing) .workspace { background:transparent }
 body:not(.landing) main { max-width:1350px; width:calc(100% - 6.9vw); padding:26px 0 54px }
 body:not(.landing) header {

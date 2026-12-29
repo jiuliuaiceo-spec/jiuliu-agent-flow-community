@@ -1,8 +1,8 @@
 import {enterprise} from './enterprise.js'
-import {redraw} from './orbit.js'
+import {mountOrbit} from './orbit.js'
 import {graphMarkup,mountGraph} from './graph.js'
 'use strict';
-let unmountGraph=null;
+let unmountGraph=null, unmountOrbit=null;
 const $=sel=>document.querySelector(sel);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={home:'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z',book:'M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14',graph:'M6 7l11 2M6 9l4 8m3 0 5-6M7 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M14 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-5v6l4 2',plus:'M5 12h14M12 5v14',arrow:'M4 12h16m-6-6 6 6-6 6',file:'M6 3h8l5 5v13H5V3h1m7 0v6h6M8 13h8m-8 4h5',agent:'M4 7h16v12H4zM12 3v4M8 12v2m8-2v2M2 11v4m20-4v4',check:'M4 12l5 5L20 6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',refresh:'M4 12a8 8 0 0 1 14-5l2 2m0-5v5h-5m5 3a8 8 0 0 1-14 5l-2-2m0 5v-5h5'};
@@ -46,10 +46,11 @@ function show(where=tab){
  const pages=S.company?{desk:'企业空间',...tabs}:tabs
  document.body.classList.toggle('company',!!S.company)
 
+ unmountOrbit?.();unmountOrbit=null
  unmountGraph?.();unmountGraph=null
  document.body.classList.toggle('graph-page',where==='graph')
  if(panel.open)panel.close();tab=where;selectedRef=[];toast('');$('.local').textContent=S.engine==='temporal'?'本地 Temporal':'本地运行';document.body.classList.toggle('landing',tab==='orbit');$('#nav').innerHTML=Object.entries(pages).map(([k,v])=>btn(ico(k==='desk'?'layers':k)+v,'nav',tab===k?'active':'','data-key="'+k+'" '+(tab===k?'aria-current="page"':''))).join('');
-content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+({home:S.company?biz.task:home,book,graph,log,orbit,desk:biz.dashboard})[tab]();if(tab==='orbit'){clock();redraw()}
+content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+({home:S.company?biz.task:home,book,graph,log,orbit,desk:biz.dashboard})[tab]();if(tab==='orbit'){clock();unmountOrbit=mountOrbit()}
  if(tab==='graph'&&$('.kg-root'))unmountGraph=mountGraph($('.kg-root'),S,focusKey,direction,focusEdges,esc,lineRange,value=>{direction=value;show('graph')})
  window.scrollTo(0,0);content.focus({preventScroll:true});}
 function refs(rows){return rows.map((row,idx)=>{let i=selectedRef.push(row.citation)-1,r=row.citation;return '<div class="quote"><span class="refno">['+(idx+1)+']</span> '+esc(row.excerpt)+'<br>'+btn(ico('file',16)+esc(S.docs.find(d=>d.id===r.document&&d.version===r.version)?.title||r.document)+' · v'+r.version+' · 第 '+lineRange(r)+' 行','cite','plain','data-i="'+i+'"')+'</div>'}).join('')||'<div class="blank">未找到可核实的条文</div>'}
@@ -189,9 +190,12 @@ function orbit(){
  const wing=(k,ic,name,sub,cta)=>navTo(k,'<span class="wingHead">'+ico(ic)+name+'<small>'+sub+'</small></span><b>'+tabs[k]+'</b>'+motif(k)+'<span class="wingFoot">'+cta+ico('arrow',21)+'</span>','wing '+k)
  const shortcut=(k,ic,name,desc)=>navTo(k,'<i>'+ico(ic)+'</i><span>'+name+'<small>'+esc(desc)+'</small></span>'+ico('arrow',16),'short')
  const trigger=live?navTo('home',ico('plane')+'继续原任务','go'):btn(ico('plane')+'开始续保演练','start','go')
- return '<div class="universe"><div class="mast"><div id="clock"></div><h1>玖陆 · 生命系统</h1><div class="quick">'+btn(ico('spark',16)+' 知识问答','ask','plain')+btn(ico('layers',16)+' 切换企业','biz-switch','plain')+'</div></div>'+
- '<div class="galaxy">'+wing('book','layers','企业记忆',S.docs.length+' 份文档','查阅原件与版本')+
- '<section class="centerStage" aria-label="续保协作角色"><canvas id="orb" aria-hidden="true"></canvas>'+
+ return '<div class="universe"><div id="cosmos" aria-hidden="true"><div id="skyDust"></div><canvas id="lights"></canvas></div><canvas id="weave" aria-hidden="true"></canvas><div class="mast"><div id="clock"></div><h1>玖陆 · 生命系统</h1><div class="quick">'+btn(ico('spark',16)+' 知识问答','ask','plain')+btn(ico('layers',16)+' 切换企业','biz-switch','plain')+'</div></div>'+
+ '<div class="galaxy"><div id="fields" aria-hidden="true"></div>'+wing('book','layers','企业记忆',S.docs.length+' 份文档','查阅原件与版本')+
+ '<section class="centerStage" aria-label="续保协作角色">'+
+ '<div id="starwell"><div id="spectrum" class="starlit" aria-hidden="true"><div id="platform"></div><div id="rim"></div><div id="far"></div>'+
+ '<div id="earth" class="stellar"><canvas id="globe"></canvas></div><div id="near"></div></div>'+
+ '<button type="button" id="enter" aria-label="进入协作工作台" title="拖动旋转星球，点击进入协作工作台" data-act="nav" data-key="home"></button></div>'+
  actor('nw','search','查证 Agent','查找依据')+actor('ne','plane','老板','派单验收')+actor('sw','file','员工','提交材料')+actor('se','shield','核验 Agent','核对清单')+
  '<div class="orbitAction">'+btn(ico('plus',18)+'创建我的企业','biz-setup','go bizCreate')+'<div class="bizDemo">'+trigger+'</div><p>栖云示例车队　·　模拟企业</p></div></section>'+
  wing('graph','graph','第二层知识图谱',S.edges?.length?S.edges.length+' 条关系':'可回溯','探索引用与岗位')+'</div>'+
@@ -201,7 +205,7 @@ function orbit(){
  '<div class="dock"><button data-act="ask" class="dockBtn">'+ico('book')+'<span id="engineHint">'+(currentModel.enabled?'模型问答':'离线检索')+'</span></button>'+
  '<form id="omni"><input id="phrase" aria-label="查询制度或提问" placeholder="查制度、看岗位，或问问续保需要什么材料" maxlength="200" required autocomplete="off"><button aria-label="提交问题">'+ico('spark',24)+'</button></form>'+
  '<button class="dockBtn" data-act="settings">模型设置<i>'+ico('tune',21)+'</i></button></div>'+
- '<div class="under">'+navTo('home','协作工作台')+navTo('book','企业知识库')+navTo('graph','关系图谱')+btn('使用说明','how','plain')+'<span>'+esc(S.engine==='temporal'?'本地 Temporal':'本地 SQLite')+'</span></div></div>'
+ '<div class="under">'+navTo('home','协作工作台')+navTo('book','企业知识库')+navTo('graph','关系图谱')+btn('使用说明','how','plain')+'<button class="plain" type="button" id="motion">暂停动效</button><span>'+esc(S.engine==='temporal'?'本地 Temporal':'本地 SQLite')+'</span></div></div>'
 }
 function roleHelp(k){
  const r={nw:['查证 Agent','从当前制度和岗位分工表查找明确依据，保留引用版本和行号。可以额外请你配置的模型研读原文。'],ne:['老板','发起演练或继续待办。核对材料与制度后，由你退回补件或确认结案。'],sw:['员工','按实际情况提交材料。第一轮可只交行驶证复印件，收到退回后沿原任务补交上期保单。'],se:['核验 Agent','按模板逐项核对材料。缺项、条文已改或引用不完整时，不能结案。模型建议不改变核验结果。']}[k]

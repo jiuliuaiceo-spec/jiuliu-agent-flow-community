@@ -1,102 +1,140 @@
-// Procedural orbit artwork. Draw only on mount and resize, no network assets.
-const TAU=Math.PI*2
-function paint(canvas,w,h){
-  const d=Math.min(devicePixelRatio||1,2)
-  canvas.width=Math.ceil(w*d);canvas.height=Math.ceil(h*d)
-  const c=canvas.getContext('2d')
-  c.scale(d,d);return c
-}
-function light(c,x,y,r,color,strength=1){
-  const g=c.createRadialGradient(x,y,0,x,y,r)
-  g.addColorStop(0,color);g.addColorStop(1,'transparent')
-  c.globalAlpha=strength;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.globalAlpha=1
-}
-function rand(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
-function backdrop(){
- const el=document.getElementById('sky'),w=innerWidth,h=innerHeight,c=paint(el,w,h),rng=rand(203)
- c.fillStyle='#030b1c';c.fillRect(0,0,w,h);c.globalCompositeOperation='lighter'
- light(c,w*.48,h*.43,Math.max(.55*w,.51*h),'#0b3660',.74)
- light(c,w*.28,h*.55,h*.43,'#005272',.27);light(c,w*.75,h*.42,h*.46,'#242360',.48)
- // Fractal, coloured dust in a sloping band.
- const t=document.createElement('canvas'),u=t.width=Math.ceil(w*.6),v=t.height=Math.ceil(h*.6),tc=t.getContext('2d')
- const stars=tc.createImageData(u,v),array=Float32Array.from({length:65536},()=>rng())
- const n=(x,y)=>array[(x&255)+((y&255)<<8)]
- const interp=(a,b,f)=>a+(b-a)*f*f*(3-2*f)
- const noise=(x,y)=>{let i=Math.floor(x),j=Math.floor(y)
- return interp(interp(n(i,j),n(i+1,j),x-i),interp(n(i,j+1),n(i+1,j+1),x-i),y-j)}
- for(let y=0;y<v;y++)for(let x=0;x<u;x++){
-   const f=x/u,a=y/v,band=a-.72+.55*f+.12*(noise(f*6,a*6)-.5)
-   if(Math.abs(band)>.38)continue
-   let dust=0
-   for(let m=1;m<=64;m*=2)dust+=(noise(f*5*m+29,a*5*m+19)-.4)*Math.pow(m,-.58)
-   let i=4*(x+y*u),intensity=.65*Math.pow(Math.max(0,dust+.24),2)*Math.exp(-46*band*band)
-   stars.data[i]=24+65*f;stars.data[i+1]=90;stars.data[i+2]=170;stars.data[i+3]=intensity*160
- }
- tc.putImageData(stars,0,0);c.drawImage(t,0,0,w,h)
- for(let i=0;i<w*h/530;i++){
-  const x=rng()*w,y=rng()*h,r=Math.pow(rng(),6),k=.2+.79*r
-  c.fillStyle='rgba(175,220,255,'+(.12+.5*rng())+')';c.beginPath();c.arc(x,y,k,0,TAU);c.fill()
-  if(r>.965){light(c,x,y,4+5*rng(),'#70c9ff',.35);if(r>.993){c.fillRect(x-5,y,10,.5);c.fillRect(x,y-6,.5,12)}}
- }
- for(let i=0;i<26;i++){
-  c.lineWidth=.55;c.strokeStyle='rgba(90,190,255,'+(.044+.07*rng())+')';c.beginPath()
-  for(let j=0;j<=240;j++){let x=j/240,y=.599+.029*Math.sin(x*14+i*.11)+.011*Math.cos(x*26+i*.15)+.05*Math.cos(x*6+i*.032)+i*.002
-  c.lineTo(x*w,y*h)}c.stroke()
+// LIVING OS · 星球工作区 v19. Only the visual scene belongs here.
+import './stellar.js'
+import './nebula-motion.js'
+import {breathe} from './life.js'
+const $ = id => document.getElementById(id)
+const wire = `<svg class="wire" viewBox="-60 -60 120 120" fill="none" stroke="currentColor" aria-hidden="true"><g>${Array.from({length:16},(_,i)=>`<ellipse rx="${39+i*.3}" ry="${48+Math.sin(i/7)*4}" transform="rotate(${i*11.25})" stroke-opacity="${.15+(i%5===0?.5:.07)}" stroke-width=".7"/>`).join('')}</g><circle r="56" stroke-dasharray="24 42 1 4 1 4"/><circle r="59" stroke-dasharray="1 3" opacity=".5"/></svg>`
+function stars(){
+ const marks=Array.from({length:180},(_,i)=>`<path transform="rotate(${2*i})" d="M0 -493v${i%15?i%5?5:11:23}" stroke="${i%5?'#72bdff':'#dcfcff'}" opacity="${i%5?.42:.87}" stroke-width="${i%5?1.2:2.8}"/>`).join('');
+ $('rim').innerHTML=`<svg viewBox="-520 -520 1040 1040" fill="none" stroke="#69bcff" aria-hidden="true">
+ <circle r="384" stroke="#8cefff" stroke-opacity=".34"/><circle r="398" stroke-dasharray="3 10" opacity=".65"/><circle r="430" stroke-dasharray="330 65 520 440" stroke-width="2" opacity=".55"/>
+ <circle r="464" opacity=".28"/><circle r="504" stroke-dasharray="220 65 385 120" opacity=".42"/>
+ <g class="marks">${marks}<circle r="468" stroke-width="6" stroke-dasharray="85 649" stroke="#ade9ff"/></g>
+ <path d="M0 -521l6 12-6 12-6-12zm0 1042 6-12-6-12-6 12zM-521 0l12 6 12-6-12-6zm1042 0-12 6-12-6 12-6z" fill="#e1fcff"/></svg>`;
+ $('fields').innerHTML=`<svg viewBox="-600 -325 1200 650" width="100%" height="100%" preserveAspectRatio="none" fill="none" stroke="currentColor">
+ <ellipse rx="469" ry="296" stroke-opacity=".42"/><ellipse rx="481" ry="304" stroke-dasharray="1 8" stroke-width="2" stroke-opacity=".56"/>
+ <ellipse rx="448" ry="266" opacity=".15"/><ellipse rx="585" ry="233" opacity=".23"/><ellipse rx="576" ry="229" stroke-dasharray="84 20 4 48" opacity=".21"/>
+ <path opacity=".46" d="M0-313V-272M0 313V272"/><g fill="#c5f6ff">${[12,53,90,128,165,195,235,270,308,348].map(a=>`<circle cx="${469*Math.cos(a*Math.PI/180)}" cy="${296*Math.sin(a*Math.PI/180)}" r="${a%90?1.85:3}"/>`).join('')}</g></svg>`;
+ for(const [id,front] of [['far',false],['near',true]]){
+  const side=front?0:1;
+  const path=(a,b)=>`M-${a} 0 A${a} ${b} 0 0 ${side} ${a} 0`;
+  $(id).innerHTML=`<svg viewBox="-630 -190 1260 380" fill="none"><defs><linearGradient id="${id}Line"><stop stop-color="#5974ff"/><stop offset=".18" stop-color="#89feff"/><stop offset=".44" stop-color="#d2ffff"/><stop offset=".7" stop-color="#9f8eff"/><stop offset="1" stop-color="#b779ff"/></linearGradient></defs>
+   <g stroke="url(#${id}Line)">${Array.from({length:32},(_,i)=>`<path d="${path(483+i*3,111+i*1.05)}" stroke-width="${i===14?2:1}" stroke-opacity="${i===14?.92:.07+.21*Math.pow(Math.sin(i*.45),6)}"/>`).join('')}
+   <path d="${path(604,162)}" opacity=".48"/><path d="${path(600,160)}" stroke-width="2" stroke-dasharray="2 7" opacity=".38"/><path d="${path(470,108)}" opacity=".55"/>
+   <path class="arcwave" d="${path(562,139)}" stroke="#f5fffe" stroke-width="2.2" stroke-dasharray="68 1750"/></g></svg>`;
  }
 }
-function sphere(){
- const el=document.querySelector('#orb')
- if(!el)return
- const c=paint(el,600,476),rng=rand(27)
- c.translate(300,209)
- const ring=(x,y,a,b,col,l=1)=>{c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.strokeStyle=col;c.lineWidth=l;c.stroke()}
- light(c,0,0,246,'#156ad3',.52)
- c.globalCompositeOperation='lighter'
- c.save();c.scale(1,.32);light(c,0,540,255,'#0874c3',.51);c.restore()
- for(let i=0;i<10;i++){
-  let a=116+i*15; c.setLineDash(i%3===0?[2,5]:[]);ring(0,166,a,a*.174,'rgba(99,192,255,'+(i%3===0?.46:.14)+')',.8)
+function atlasMotion(){
+ // Night-side relays, orbital luminous filaments, and a projected landing plane.
+ let lines='', flecks='';
+ const rand=(()=>{let x=451;return()=>{x=x*16807%2147483647;return x/2147483647}})();
+ for(let i=0;i<15;i++){
+  const rx=150+Math.cos(i*2.11)*36,ry=27+Math.sin(i*.7)*16;
+  lines+=`<ellipse rx="${rx}" ry="${ry}" opacity="${i%4?.26:.76}" stroke-width="${i%4?.42:1}" stroke-dasharray="${i%3?'5 2 12 4 60 3':'1 3'}" transform="translate(0 ${i*.58})"/>`;
  }
- c.setLineDash([])
- for(let i=0;i<90;i++){let a=rng()*TAU,d=110+rng()*155
- light(c,Math.cos(a)*d,166+Math.sin(a)*d*.17,1+rng()*2.5,'#9aeaff',.74)}
- c.scale(1,1.025)
- const col=c.createLinearGradient(-142,-90,128,68)
- ;['#22ebff','#79e6ff','#4895ff','#8878ff','#ffb9ef','#ffc092'].forEach((v,i)=>col.addColorStop(i/5,v))
- c.shadowBlur=28;c.shadowColor='#31b5ff';ring(0,0,151,151,col,4);c.shadowBlur=0
- c.globalCompositeOperation='source-over'
- const core=c.createRadialGradient(16,2,22,0,0,154)
- core.addColorStop(0,'#030b22');core.addColorStop(.74,'#071531');core.addColorStop(.92,'#102744');core.addColorStop(1,'#4887ad')
- c.fillStyle=core;c.beginPath();c.arc(0,0,151,0,TAU);c.fill()
- c.save();c.clip();c.globalCompositeOperation='lighter'
- light(c,-103,-90,120,'#1ca2f3',.34);light(c,136,-60,104,'#ff764a',.34)
- for(let i=0;i<165;i++){
-   let f=i/164,s=2*f-1,t=Math.cos(s*1.57),r=Math.sqrt(1-s*s)
-   c.strokeStyle=col;c.globalAlpha=.05+.33*Math.pow(.5+.5*Math.cos(f*10*Math.PI),14)
-   c.lineWidth=.61;c.beginPath()
-   for(let j=0;j<=185;j++){
-    const a=j/185*Math.PI,X=-Math.cos(a),Z=Math.sin(a),wave=Math.sin(X*4.6+s*4.4+.5)*.28+Math.sin(s*10-X*3)*.13
-    const x=X*151*r,y=151*(s+Z*t*wave)-X*Z*t*14
-    c.lineTo(x,y)
-    if(j%3===0&&i%3===0){c.fillStyle=col;c.fillRect(x,y,1.08,1.08)}
-   }
-   c.stroke()
+ for(let i=0;i<255;i++){
+  const a=rand()*6.283,r=108+rand()*79;flecks+=`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r*.21).toFixed(1)}" fill="currentColor" stroke="none" r="${(.2+rand()*.9).toFixed(2)}" opacity="${(.18+.79*rand()).toFixed(2)}"/>`;
  }
- c.globalAlpha=1
- for(let k=0;k<3;k++){
- c.shadowColor=['#43dfff','#6481ff','#ffd3ab'][k];c.shadowBlur=10;c.strokeStyle=col
- c.beginPath();c.moveTo(-163,-24+k*13)
- if(k===0)c.bezierCurveTo(-84,-72,52,72,134,-102)
- if(k===1){c.bezierCurveTo(-41,198,-77,-98,8,53);c.bezierCurveTo(96,208,150,101,157,-16)}
- if(k===2)c.bezierCurveTo(-4,-21,17,-167,158,-54)
- c.globalAlpha=.79;c.lineWidth=1.6;c.stroke();c.globalAlpha=.13;c.lineWidth=8;c.stroke()
- }
- c.restore();c.globalCompositeOperation='lighter'
- ring(0,0,151,151,col,1.45)
- for(const [a,color] of [[3.29,'#18efff'],[4.4,'#49eaff'],[5.2,'#ffefcb'],[5.95,'#ff9966'],[.79,'#e19eff'],[2.29,'#3b7bff']]){
-  const x=150*Math.cos(a),y=150*Math.sin(a);light(c,x,y,31,color,.85);light(c,x,y,9,'#ffeeef')
- }
+ $('platform').innerHTML=`<svg viewBox="-206 -60 412 120" stroke="currentColor" fill="none"><g>${lines}</g><g>${flecks}</g></svg>`;
 }
-export function redraw(){sphere()}
-let r
-window.addEventListener('resize',()=>{clearTimeout(r);r=setTimeout(()=>{backdrop();sphere()},110)})
-backdrop()
+function sparkle(motion,signal){
+ const canvas=$('lights'), ctx=canvas.getContext('2d');if(!ctx)return;
+ let w,h,cloud=[],k=0,frame=0;
+ function size(){
+   w=innerWidth;h=innerHeight;const d=Math.min(2,devicePixelRatio);
+   canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);frame=0;kick();
+   cloud=Array.from({length:Math.min(145,Math.floor(w/10))},(_,i)=>({x:Math.random()*w,y:Math.random()*h,b:Math.random()*7,r:Math.random()*.9+.4}));
+ }
+ function kick(){cancelAnimationFrame(k);if(!document.hidden)k=requestAnimationFrame(loop)}
+ size();window.addEventListener('resize',size,{signal});
+ function loop(t){
+  if(document.hidden||signal.aborted)return;
+  if(motion)k=requestAnimationFrame(loop);
+  if(frame&&t-frame<65)return;
+  frame=t;
+  ctx.clearRect(0,0,w,h);
+  for(const {x,y,b,r} of cloud){
+   const f=.53+Math.sin(t*.00083+b*6)*.43;
+   ctx.globalAlpha=f;ctx.fillStyle='#dbf5ff';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+   if(b<.9){ctx.fillRect(x-.5,y-4*r,1,8*r);ctx.fillRect(x-5*r,y-.4,10*r,.8)}
+  }
+ }
+ document.addEventListener('visibilitychange',kick,{signal});
+ signal.addEventListener('abort',()=>cancelAnimationFrame(k),{once:true})
+}
+
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+let paused = false
+try { paused = localStorage.getItem('studio.motion') === 'off' } catch {}
+
+// The scene exists only on the local landing page. Remounting never starts a second loop.
+export function mountOrbit(){
+  stars()
+  atlasMotion()
+  for(const icon of document.querySelectorAll('.actor i'))icon.insertAdjacentHTML('afterbegin',wire)
+  const ui = new AbortController()
+  const on = (node,type,callback) => node.addEventListener(type,callback,{signal:ui.signal})
+  const button=$('motion'), surface=$('enter'), canvas=$('globe'), phrase=$('phrase')
+  const root=document.documentElement
+  const star=window.spawnStar(canvas)
+  if(!star){button.hidden=true;return ()=>ui.abort()}
+  let endEffects, drag, moved=false, burst=-Infinity, running=false
+  function update(){
+    endEffects?.()
+    const layer=new AbortController()
+    running=!paused&&!reduce.matches
+    root.classList.toggle('calm',!running)
+    button.textContent=reduce.matches?'已减弱动效':running?'暂停动效':'开启动效'
+    button.disabled=reduce.matches
+    button.title=reduce.matches?'已遵循系统的减少动态效果设置':button.textContent
+    star.setSpeed(running?1:0)
+    const stopHalo=running?breathe(document):null
+    sparkle(running,layer.signal)
+    const stopWeave=window.spaceWeave($('weave'),()=>({
+      mode:'home',motion:running,hue:0,
+      energy:running?Math.max((canvas.starPulse?.trail||0)*.48,1-(performance.now()-burst)/950):0
+    }))
+    endEffects=()=>{
+      layer.abort()
+      stopHalo?.()
+      stopWeave()
+      for(const name of ['trail','inhale','spark','swell','dx','dy'])$('spectrum').style.removeProperty('--'+name)
+    }
+  }
+  on(reduce,'change',update)
+  on(button,'click',()=>{
+    paused=!paused
+    try { localStorage.setItem('studio.motion',paused?'off':'on') } catch {}
+    update()
+  })
+  on(phrase,'focus',()=>star.set('listen'))
+  on(phrase,'blur',()=>star.set('idle'))
+  on(phrase,'input',()=>star.set(/续保|保单|保险|到期/.test(phrase.value)?'policy':/同事|找人|员工/.test(phrase.value)?'human':'listen'))
+  on(surface,'pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return
+    moved=false
+    drag={id:e.pointerId,start:e.clientX,last:e.clientX}
+    surface.setPointerCapture(e.pointerId)
+    burst=performance.now()
+  })
+  on(surface,'pointermove',e=>{
+    if(!e.isPrimary)return
+    const b=surface.getBoundingClientRect()
+    star.nudge(2*(e.clientX-b.x)/b.width-1,2*(e.clientY-b.y)/b.height-1)
+    if(!drag||e.pointerId!==drag.id)return
+    if(Math.abs(e.clientX-drag.start)>5)moved=true
+    if(moved)star.drag((e.clientX-drag.last)*130/b.width)
+    drag.last=e.clientX
+  })
+  on(surface,'pointerleave',()=>star.nudge(0,0))
+  on(surface,'lostpointercapture',()=>{drag=null})
+  on(surface,'click',e=>{if(moved&&e.detail){e.stopPropagation();e.preventDefault()}moved=false})
+  update()
+  return ()=>{
+    ui.abort()
+    endEffects()
+    star.dispose()
+    root.classList.remove('calm')
+  }
+}
