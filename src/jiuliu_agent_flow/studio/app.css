@@ -4,3 +4,290 @@
 @media(max-width:600px){body{font-size:14px}main{padding:21px 14px 38px}.top{margin-bottom:17px}h1{font-size:23px}h2{font-size:18px}header{padding:0 16px;font-size:13px}.right{gap:11px}.right .plain{font-size:13px}nav button{font-size:13px;padding:10px 2px;white-space:nowrap}nav button svg{display:none}aside{padding:14px 12px 8px}.card,.banner{padding:18px 16px;border-radius:13px}.banner{display:flex;flex-direction:column-reverse;align-items:stretch;gap:10px}.art{align-self:center;max-height:110px}.banner .btn{width:100%}.step{font-size:12px}.stage{padding:17px 1px}.step:before,.step:after{width:calc(50% - 16px);top:12px}.step i{width:25px;height:25px;font-size:12px}.split{gap:10px;flex-wrap:wrap}.row{gap:9px}.card .split{margin-bottom:12px}.btn,.ghost{padding:10px 13px;font-size:14px}.token{font-size:11px}.badge{padding:4px 8px}.modalHead{padding:14px 16px}#inside{padding:12px 16px 20px}.diagram{overflow:auto}.diagram svg{min-width:400px}.ico{height:34px;width:34px}.leading{gap:9px}.filter{flex-wrap:wrap}.filter input{flex:1;min-width:124px!important}.filter select{flex:1;min-width:100px}.actions{gap:8px}.actions .btn{flex-grow:1}#notice:not(:empty){bottom:10px;max-width:92vw}.top .actions{margin-top:3px}.row small{font-size:12px}}
 .grid>.card+.card{margin-top:0}#notice:not(:empty){pointer-events:none}pre{font-family:inherit;line-height:1.75}.mapLabel{white-space:pre-wrap}
 @media(max-width:600px){#notice:not(:empty){top:10px;bottom:auto}.diagram svg{min-width:0;min-height:207px}.diagram{overflow:visible}.diagram [role=button] text{font-size:16px}.badge{font-size:11px}}
+
+
+/* Document desk. Keep the orbital landing page and its canvas independent. */
+body:not(.landing), #panel {
+  --ink:#102e56; --muted:#526a89; --line:#d7e5f8;
+  --green:#1455cf; --soft:#ebf3ff; --mint:#087b86; --bg:#f4f8ff;
+  --blue:#175fe6; --teal:#08766b;
+  --stroke:#c7dcf6;
+  --surface-shadow:0 8px 30px #325f9b0d,0 2px 5px #325f9b04;
+  color:var(--ink); color-scheme:light;
+}
+body:not(.landing) {
+  --gutter:max(3.45vw, (100vw - 1350px)/2);
+  background:radial-gradient(ellipse at 75% 3%,#eaf4ff,transparent 65%),
+             linear-gradient(116deg,#f5f9ff,#eef5ff 65%,#f3fbfd) fixed;
+}
+body:not(.landing) #sky { visibility:hidden }
+body:not(.landing) .workspace { background:transparent }
+body:not(.landing) main { max-width:1350px; width:calc(100% - 6.9vw); padding:26px 0 54px }
+body:not(.landing) header {
+  height:74px; padding:0 var(--gutter); gap:clamp(16px,4vw,64px);
+  background:#fff; border-color:#d9e7f9; justify-content:flex-start;
+}
+body:not(.landing) .brand { color:#102749; font-size:18px; padding:0; gap:14px; letter-spacing:.25px }
+body:not(.landing) .brand img { display:none }
+body:not(.landing) .brand::before {
+  content:""; width:28px; height:24px; margin-inline:5px; transform:skewX(-24deg);
+  background:linear-gradient(90deg,#134bdc 25%,transparent 25% 37%,#2088ff 37% 63%,
+                             transparent 63% 75%,#00bbae 75%);
+}
+body:not(.landing) .brand small { margin-top:3px; color:#436a98; font-size:10px; letter-spacing:2.8px }
+body:not(.landing) nav { height:100%; gap:clamp(8px,1.5vw,27px) }
+body:not(.landing) nav button {
+  position:relative; padding:0 7px; height:100%; color:#354f73; background:transparent;
+  border-radius:0; gap:8px; box-shadow:none; font-size:15px; white-space:nowrap;
+}
+body:not(.landing) nav button:hover { color:var(--blue); background:#f5f9ff }
+body:not(.landing) nav button.active { font-weight:600; color:#145aec; background:transparent }
+body:not(.landing) nav button.active::after {
+  content:""; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,#184dfb,#2181fc); border-radius:3px 3px 0 0;
+}
+body:not(.landing) header .right { margin-left:auto; gap:18px }
+body:not(.landing) header .badge.local { background:#e5f9f3; color:#00675c; border-radius:7px }
+body:not(.landing) header .badge.local::before { background:#00ad90; box-shadow:0 0 0 3px #c3f4e8 }
+body:not(.landing) header .plain { color:#365379; font-size:14px; min-height:38px; font-weight:500 }
+body:not(.landing) #help::before {
+  content:"?"; display:inline-grid; width:15px; height:15px; border:1.5px solid currentColor;
+  border-radius:50%; font:600 12px/1 Arial; place-items:center;
+}
+body:not(.landing) header .plain:hover { color:var(--blue); text-shadow:none; filter:none }
+body:not(.landing) :focus-visible, #panel :focus-visible { outline:3px solid #1464dd; outline-offset:2px }
+body:not(.landing) main:focus { outline:none }
+
+/* Shared controls, including dialogs launched from the landing page. */
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(.card,.stage,.banner) {
+  border:1px solid var(--stroke); border-radius:19px;
+  background:#fff; color:var(--ink); box-shadow:var(--surface-shadow);
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .top { margin-bottom:22px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .top p { font-size:14px; margin-top:5px; text-wrap:pretty }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) h1 { color:#092851; letter-spacing:0 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) h2 { font-size:19px; color:#102c53 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .card .split { margin-bottom:15px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .intro { color:#365478 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .plain { color:var(--green); text-shadow:none; filter:none }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .plain:hover { color:#063da7; text-shadow:none; filter:none }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(.btn,.ghost,.minor) { border-radius:9px; font-weight:600; line-height:1.45 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .btn {
+  background:linear-gradient(115deg,#1476f7,#164edc); color:white;
+  box-shadow:0 5px 13px #1253df24,inset 0 1px #ffffff15;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .btn:hover:not(:disabled) { background:linear-gradient(115deg,#0e64e6,#113fbf); color:#fff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(.ghost,.minor) { background:#fff; color:#1249a8; border:1px solid #c6daf7 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(.ghost,.minor,.iconBtn):hover { color:#1153cc; background:#edf6ff; border-color:#9abff9 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) button:disabled { opacity:.62; cursor:not-allowed; box-shadow:none }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .badge { color:#104fc5; background:#eaf3ff; border-radius:7px; font-weight:600 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .badge.gray { color:#4b6284; background:#f0f4fa }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(.orange,.call.warn) { color:#894505; background:#fff5e3; border-color:#e79328 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .row { padding:14px 2px; border-color:#e2edfb }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .row:last-child { padding-bottom:5px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) button.row:hover { color:#124ccc; background:#f2f7ff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) button.row>svg { color:#6080af; flex-shrink:0 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .leading b { font-size:15px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .leading small { margin-top:2px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .ico {
+  color:#125fe7; border-radius:12px; background:linear-gradient(140deg,#eff7ff,#deedff);
+  box-shadow:inset 0 1px #fff9,0 3px 7px #2861a809;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .row:nth-child(3n) .ico { color:#007e9d; background:#ddf6fc }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .row:nth-child(4n) .ico { color:#684ad3; background:#f0ebff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .row:nth-child(5n) .ico { color:#008373; background:#d6faf4 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .row:nth-child(6n) .ico { color:#b66004; background:#fff2de }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step i { background:#edf3fb; color:#52678a }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step::before,:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step::after { background:#dce9fb }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step.ok::before,:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step.ok::after,:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step.now::before { background:#49b8c4 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step.now { color:#1150c5 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step.ok { color:var(--teal) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step.ok i { background:#d6faf1; color:var(--teal); box-shadow:inset 0 0 0 1px #a7edde }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .step.now i { background:var(--blue); color:white; box-shadow:0 0 0 5px #e0efff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .trail { border-color:var(--line) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .trail li::before { background:#2482f9; box-shadow:0 0 0 3px #e4f2ff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .counter>div { border-color:#63a3f9; color:var(--ink); background:#f4f8ff; padding-block:8px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(.version,.loader) { background:#e8f2ff; color:var(--green); border-color:#c1dafa }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .blank { border:1px dashed var(--stroke); border-radius:12px; background:#f8fbff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .filter .btn { flex-shrink:0; min-width:86px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .filter .ghost { flex-shrink:0 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(input:not([type=checkbox]),select,textarea) {
+  color:#142f51; background:#fff; border-color:#b9cfea; accent-color:var(--blue);
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) input::placeholder,:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) textarea::placeholder { color:#657b98 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) input[type=file]::file-selector-button {
+  background:#ebf3ff; border:0; border-radius:6px; padding:6px 12px;
+  color:var(--green); cursor:pointer; margin-right:12px;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .check { background:#fff; color:var(--ink); border-color:var(--stroke) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .check input { flex-shrink:0 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .check:has(:checked) { background:#edf6ff; color:#124696; border-color:#8ebaff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) :is(.call,.quote,.target,.answer) { background:#eff6ff; color:#163960; border-color:#5297fb }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .quote button { color:var(--green) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .refno { color:#154dac; font-weight:700 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .answer { background:#edfafa }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .hint { color:#486789 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) pre { background:#f5f8fe; color:#183758; border:1px solid var(--line); font-size:14px; line-height:1.85 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .focused { color:#664006; background:#ffebb0 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .errorText { background:transparent }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .errorText:not(:empty) { color:#9b2839; background:#fff1f3; border-radius:8px; margin-top:12px }
+
+/* Blue and cyan treatment for the inline vehicle illustration. */
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner h2 { font-size:clamp(22px,2vw,29px); text-wrap:balance }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner p { color:#385778; font-size:15px }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner .over { color:#1056ce }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art { filter:drop-shadow(0 9px 8px #1579e51c) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art pattern circle { fill:#66b9fb }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art #cab stop:first-child { stop-color:#83e6ff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art #cab stop:last-child { stop-color:#2370f0 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art g[fill="none"]>path:first-child { stroke:#87b8ed }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art g[fill="none"]>path:nth-child(2) { stroke:#468ced }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art g[fill="none"]>path:nth-child(3) { stroke:#00b6b1 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art g[fill="none"]>g { fill:#fff; stroke:#08a9bb }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art ellipse { fill:#1962c5; opacity:.14 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art path[fill="#205458"] { fill:#0d408c }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art path[stroke="#369680"] { stroke:#184994 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art g[stroke-width="10"] { stroke:#103969; fill:#c6e5ff }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art>circle { fill:#03bdb2; stroke:white; stroke-width:3; filter:drop-shadow(0 2px 7px #00bdb673) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .art>path { stroke:white }
+
+/* Native dialog tint is local so the surrounding sky is untouched. */
+#panel {
+  background:white; border:1px solid var(--stroke); border-radius:20px;
+  box-shadow:0 24px 72px #08295733; overscroll-behavior:contain;
+}
+#panel::backdrop { background:#0b244566; backdrop-filter:blur(4px) }
+#panel .modalHead { background:#fff; color:var(--ink); box-shadow:none; border-color:var(--line) }
+#panel .iconBtn { background:#f1f6ff; color:#456389; border:1px solid #cfdef3; border-radius:10px }
+#panel .iconBtn:hover { background:#e0eeff; color:var(--green) }
+#panel .field:first-child { margin-top:2px }
+#notice:not(:empty):not(.error) { background:#133f7e; border-color:#366aaf; color:white }
+#notice.error:not(:empty) { background:#962f46; border-color:#c64160; color:white }
+
+/* A projected route in the demonstration and a local search surface. */
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner {
+  isolation:isolate;
+  background:radial-gradient(ellipse at 75% 76%,#b9ddff 0%,transparent 35%),
+             radial-gradient(ellipse at 85% 9%,#dcfbff 0%,transparent 30%),
+             linear-gradient(120deg,#fff 14%,#f1f8ff 53%,#e0f2ff 90%);
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner::before,:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner::after {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  border-radius:50%; left:75%; top:76%; transform:translate(-50%,-50%);
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner::before {
+  width:36%; height:28%; border:1px solid #fff;
+  background:radial-gradient(ellipse,#77b8ff24 0 45%,#ffffffcc 47%,#4facff59 51%,transparent 60%);
+  box-shadow:0 0 0 9px #609aff0d,0 0 0 10px #61b5ff55,0 0 0 24px #fff2,
+             inset 0 0 16px #77cfff80;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .banner::after {
+  width:47%; height:78%; top:55%; border:1px dashed #73b9ff6e;
+  transform:translate(-50%,-50%) rotate(-9deg);
+  background:radial-gradient(circle at 79% 10%,white 2px,#29b7ff 3px,transparent 8px),
+             radial-gradient(circle at 21% 90%,white 2px,#2581ff 3px,transparent 8px);
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .card:has(#search) {
+  background:radial-gradient(ellipse at top right,#e0f7ff,transparent 48%),
+             linear-gradient(126deg,#fff 35%,#f1f7ff); position:relative; isolation:isolate;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .card:has(#search)::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1;
+  background:radial-gradient(circle,#66a8ee4d 1px,transparent 1.5px) 0 0/17px 17px;
+  mask-image:linear-gradient(105deg,transparent 52%,#000); pointer-events:none;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .card:has(#search) h2 { display:flex; gap:10px; align-items:center }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .card:has(#search) h2::before {
+  content:""; width:26px; height:26px; background:linear-gradient(140deg,#5ad5ee,#126cf8 55%,#5332ec);
+  clip-path:polygon(35% 6%,45% 38%,73% 51%,46% 61%,35% 94%,24% 61%,0 51%,24% 39%,
+                    35% 6%,78% 0,84% 15%,100% 21%,84% 27%,78% 43%,72% 27%,57% 21%,72% 15%,78% 0);
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) #search { align-items:stretch }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) #search input {
+  min-height:48px; border-color:#accbff; padding-inline:16px;
+  box-shadow:inset 0 1px 4px #124aac08,0 5px 17px #1c5cd708;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) #search input:focus { border-color:#357bfd; box-shadow:0 0 0 4px #3680ff11 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .actions [data-act="ask"] {
+  background:linear-gradient(120deg,#fdfdff,#edf2ff 44%,#e4fcff);
+  color:#164cb9; border-color:#b5cbff; box-shadow:0 3px 10px #1f52b010;
+}
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .actions [data-act="ask"]:hover { border-color:#5d92eb; color:#1338be }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .actions [data-act="ask"] svg { color:#4557fa; filter:drop-shadow(0 1px 3px #1b8aff55) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .stage { background:linear-gradient(95deg,#fff,#f4faff 70%,#fff) }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) button.row:hover .ico { box-shadow:0 4px 12px #1a78ee20 }
+:is(body:not(.landing):not(.graph-page) main, dialog[id=panel]) .card .split>h2 { letter-spacing:.15px }
+
+@media (max-width:1150px) {
+  body:not(.landing) header { gap:18px; padding:0 2.5vw }
+  body:not(.landing) nav { gap:6px }
+  body:not(.landing) nav button { font-size:14px; padding:0 6px; gap:6px }
+  body:not(.landing) header .right { gap:12px }
+}
+@media (max-width:930px) {
+  body:not(.landing) header { height:auto; padding:10px 3.45% 0; flex-wrap:wrap; gap:6px }
+  body:not(.landing) nav { order:3; width:100%; height:44px; gap:0; justify-content:space-between }
+  body:not(.landing) nav button { flex:1; justify-content:center }
+  body:not(.landing) .brand small { display:none }
+  body:not(.landing) main { padding-top:21px }
+  body:not(.landing):not(.graph-page) main .top { flex-wrap:wrap }
+}
+@media (max-width:610px) {
+  body:not(.landing) .brand { font-size:15px; gap:7px }
+  body:not(.landing) .brand::before { width:20px; height:17px; margin-inline:3px }
+  body:not(.landing) header .plain { font-size:13px }
+  body:not(.landing) header .right { gap:10px }
+  body:not(.landing) #help::before { display:none }
+  body:not(.landing) nav button { padding:0 3px; gap:4px; font-size:13px }
+  body:not(.landing) main { padding:18px 0 38px }
+  body:not(.landing):not(.graph-page) main .top { gap:13px; align-items:flex-start; margin-bottom:16px }
+  body:not(.landing):not(.graph-page) main .top p { font-size:13px }
+  body:not(.landing):not(.graph-page) main .top .actions { flex:1 1 100%; gap:7px }
+  body:not(.landing):not(.graph-page) main .top .actions button { padding-inline:10px; font-size:13px; flex:auto; min-height:40px }
+  body:not(.landing):not(.graph-page) main .top .actions svg { flex-shrink:0 }
+  body:not(.landing):not(.graph-page) main .card { padding:17px 15px; border-radius:15px }
+  body:not(.landing):not(.graph-page) main .card+.card,body:not(.landing):not(.graph-page) main .gap { margin-top:14px }
+  body:not(.landing):not(.graph-page) main .banner { padding:18px; border-radius:15px }
+  body:not(.landing):not(.graph-page) main .banner .btn { width:auto }
+  body:not(.landing):not(.graph-page) main .banner p { font-size:14px }
+  body:not(.landing):not(.graph-page) main .filter { gap:7px; margin:12px 0 }
+  body:not(.landing):not(.graph-page) main .filter .btn { min-width:auto }
+  body:not(.landing):not(.graph-page) main .filter .ghost { padding-inline:8px }
+  body:not(.landing):not(.graph-page) main .leading b { font-size:14px }
+  body:not(.landing):not(.graph-page) main .step { overflow-wrap:anywhere }
+  #panel { border-radius:15px }
+  #panel .modalHead h2 { font-size:18px }
+}
+@media (max-width:365px) {
+  body:not(.landing):not(.graph-page) main .top .actions { gap:5px }
+  body:not(.landing):not(.graph-page) main .top .actions button { padding-inline:6px; gap:4px; font-size:12px }
+  body:not(.landing) header .right { gap:6px }
+  body:not(.landing):not(.graph-page) main .filter input { flex-basis:100% }
+}
+
+@media (max-width:900px) {
+  body:not(.landing):not(.graph-page) main .banner::before,body:not(.landing):not(.graph-page) main .banner::after { left:79% }
+}
+@media (max-width:600px) {
+  body:not(.landing):not(.graph-page) main .banner::before { left:50%; top:104px; height:34px; width:72% }
+  body:not(.landing):not(.graph-page) main .banner::after { left:50%; top:74px; height:78px; width:80% }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.landing):not(.graph-page) main .art g[fill="none"]>path:nth-child(2) { animation:desk-route 3.2s linear infinite }
+  body:not(.landing):not(.graph-page) main .step.now i { animation:desk-signal 2.8s ease-in-out infinite }
+  body:not(.landing):not(.graph-page) main .btn,#panel .btn { transition:box-shadow .18s,transform .18s }
+  body:not(.landing):not(.graph-page) main .btn:hover:enabled,#panel .btn:hover:enabled {
+    transform:translateY(-1px); box-shadow:0 7px 18px #0d60e82f;
+  }
+  body:not(.landing):not(.graph-page) main button.row .ico { transition:transform .16s }
+  body:not(.landing):not(.graph-page) main button.row:hover .ico { transform:translateX(3px) }
+}
+@keyframes desk-route { to { stroke-dashoffset:-52 } }
+@keyframes desk-signal {
+  50% { box-shadow:0 0 0 6px #d9efff,0 0 18px #277aff60 }
+}
+@media (forced-colors:active) {
+  body:not(.landing) nav button.active { border-bottom:3px solid Highlight }
+  body:not(.landing) .brand::before { display:none }
+  body:not(.landing) .brand img { display:block }
+}
