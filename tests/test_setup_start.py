@@ -23,7 +23,7 @@ class StarterTests(unittest.TestCase):
         self.home = Path(tmp.name)
         self.out = self.home / "测试 工作台"
         for pkg in ("jiuliu_agent_flow", "jiuliu_knowledge"):
-            with ZipFile(self.home / f"{pkg}-0.4.1-py3-none-any.whl", "w") as wheel:
+            with ZipFile(self.home / f"{pkg}-0.4.2-py3-none-any.whl", "w") as wheel:
                 wheel.writestr(f"{pkg}/__init__.py", "")
                 if pkg == "jiuliu_agent_flow":
                     wheel.writestr(f"{pkg}/studio/index.html", "test")

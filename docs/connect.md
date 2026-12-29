@@ -1,6 +1,6 @@
 # 把两个 Agent 接到 LIVING FLOW
 
-适用于 0.4.1。按[安装手册](guide.md)将联合包 `JiuliuStudio/packages/` 中的 wheel 放到同版本协作源码根目录，安装协作包并在该目录运行示例。SQLite 账本与 Temporal 工作流的数据不会自动互通。
+适用于 0.4.2。按[安装手册](guide.md)将联合包 `JiuliuStudio/packages/` 中的 wheel 放到同版本协作源码根目录，安装协作包并在该目录运行示例。SQLite 账本与 Temporal 工作流的数据不会自动互通。
 
 | 你的目标 | 入口 | 需要什么 |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ with Flow("press.sqlite") as flow:
 先安装 [Temporal CLI](https://github.com/temporalio/cli/releases)，确认 `temporal --version` 可用。在虚拟环境中安装带 `temporal` 选项的本地 wheel。此步骤需要能获取 Python 依赖，离线可用 `--no-index --find-links ./wheelhouse` 指向已准备的完整依赖目录。
 
 ```sh
-python -m pip install "./jiuliu_agent_flow-0.4.1-py3-none-any.whl[temporal]"
+python -m pip install "./jiuliu_agent_flow-0.4.2-py3-none-any.whl[temporal]"
 ```
 
 ### 启动服务、Worker 和客户端

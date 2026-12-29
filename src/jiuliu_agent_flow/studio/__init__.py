@@ -16,6 +16,7 @@ ASSETS = {"/enterprise.js": ("enterprise.js", "text/javascript"),
           "/enterprise.css": ("enterprise.css", "text/css"),
           "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/graph.js": ("graph.js", "text/javascript"), "/graph.css": ("graph.css", "text/css"),
+          "/cabin.js": ("cabin.js", "text/javascript"), "/cabin.css": ("cabin.css", "text/css"),
           "/orbit.js": ("orbit.js", "text/javascript"), "/orbit.css": ("orbit.css", "text/css"),
           "/stellar.js": ("stellar.js", "text/javascript"),
           "/life.js": ("life.js", "text/javascript"),
@@ -171,12 +172,12 @@ def main():
         except ValueError as exc:
             sys.exit(str(exc))
         except ImportError:
-            sys.exit("请同时安装 0.4.1 的 jiuliu-knowledge 与 jiuliu-agent-flow。")
+            sys.exit("请同时安装 0.4.2 的 jiuliu-knowledge 与 jiuliu-agent-flow。")
         except OSError:
             sys.exit("启动失败，请检查端口占用与数据目录权限。")
         with server:
             url = f"http://127.0.0.1:{server.server_port}/"
-            print(f"玖陆AI · 生命系统社区版 0.4.1  {url}\n© 2026 玖陆智能科技（内蒙古）有限公司 · Apache-2.0\nCtrl+C 停止。数据保留在选定的本地目录。", flush=True)
+            print(f"玖陆AI · 生命系统社区版 0.4.2  {url}\n© 2026 玖陆智能科技（内蒙古）有限公司 · Apache-2.0\nCtrl+C 停止。数据保留在选定的本地目录。", flush=True)
             if not args.no_browser:
                 threading.Timer(.5, webbrowser.open, args=(url,)).start()
             try:

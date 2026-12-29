@@ -9,14 +9,21 @@ class StudioAssetsTests(unittest.TestCase):
     def test_local_asset_graph(self):
         html = (HERE / ASSETS["/"][0]).read_text(encoding="utf-8")
         linked = set(re.findall(r'(?:href|src)="(/[^"]+)"', html))
-        self.assertTrue({"/graph.css", "/app.css", "/orbit.css", "/app.js"} <= linked)
+        self.assertTrue({"/graph.css", "/app.css", "/orbit.css", "/cabin.css", "/app.js"} <= linked)
         for path in linked:
             self.assertIn(path, ASSETS)
         js = (HERE / "app.js").read_text(encoding="utf-8")
         modules = set(re.findall(r"""from ['"]\./([^'"]+)['"]""", js))
-        self.assertTrue({"orbit.js", "graph.js"} <= modules)
+        self.assertTrue({"orbit.js", "graph.js", "cabin.js"} <= modules)
         for module in modules:
             self.assertEqual(ASSETS["/" + module], (module, "text/javascript"))
+
+    def test_orbit_keeps_one_accessible_workspace(self):
+        html = (HERE / "index.html").read_text(encoding="utf8")
+        for key in ("scene", "orbitOutput", "content", "panelTitle", "fold", "nav"):
+            self.assertEqual(html.count(f'id="{key}"'), 1, key)
+        self.assertIn('aria-keyshortcuts="Escape"', html)
+        self.assertIn('aria-labelledby="panelTitle"', html)
 
     def test_assets_available_from_distribution(self):
         for path, (file, kind) in ASSETS.items():

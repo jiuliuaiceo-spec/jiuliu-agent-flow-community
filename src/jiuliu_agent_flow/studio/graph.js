@@ -172,7 +172,7 @@ function handle(event){
 root.addEventListener('click',handle)
 root.addEventListener('keydown',event=>{
  if(['Enter',' '].includes(event.key)&&event.target.matches('g[data-edge]')){event.preventDefault();handle(event)}
- if(event.key==='Escape'&&root.classList.contains('kg-focus'))$('.expand').click()
+ if(event.key==='Escape'&&root.classList.contains('kg-focus')){event.preventDefault();$('.expand').click()}
 })
 all('[data-ic]').forEach(i=>i.outerHTML=icon(i.dataset.ic))
 const atlas=$('#atlas')
@@ -188,7 +188,7 @@ atlas.onpointermove=e=>{
 atlas.onpointerup=atlas.onpointercancel=()=>{drag=null;atlas.classList.remove('dragging')}
 render()
 const observer=new ResizeObserver(()=>{
- if(!root.isConnected)return
+ if(!root.isConnected||!atlas.clientWidth)return
  if(innerWidth<=980&&root.classList.contains('kg-focus'))$('.expand').click()
  draw()
 })

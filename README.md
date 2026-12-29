@@ -1,22 +1,26 @@
 # LIVING FLOW · 玖陆AI 企业神经系统
 
-**社区版 0.4.1**　·　Copyright 2026 玖陆智能科技（内蒙古）有限公司　·　[Apache-2.0](LICENSE)
+**社区版 0.4.2**　·　Copyright 2026 玖陆智能科技（内蒙古）有限公司　·　[Apache-2.0](LICENSE)
 
 [玖陆 AI · 生命系统](https://github.com/jiuliuaiceo-spec/living-os)　/　[企业记忆系统](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community)　/　[企业神经系统](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community)
 
-![生命系统星球首页实录，光丝随拖动旋转，四个角色环绕主星](docs/screenshots/v041/living-os.gif)
+**0.4.2 · 材料还没填完，切到知识库查依据，再回原单接着办。**
 
-**星球首页实机录屏**　上图会循环播放，无需安装。点星球进入协作工作台，或选「开始续保演练」，看老板、员工和两位 Agent 怎样接手同一笔任务。实际操作需启动本地工作台。可在首页底部暂停动效，进入业务页面后动画自动停止。
+![实机动图，星球让出工作区，依次展开知识库、关系图谱，收起后再打开协作工作台和任务记录](docs/screenshots/v042/living-os.gif)
+
+**15 秒实机演示**　首页点「知识库」查续保制度，切到「关系图谱」核对引用，收起回到星球，再打开协作工作台看任务记录。动图自动循环，实际操作请启动本地工作台。
+
+**怎么收起**　点右上角的 ×、底部小星球或按 Esc。查看原文或放大图谱时，先按 Esc 退出这一层。 在同一企业里临时收起，重新打开可以继续操作。
 
 ## 10 分钟，不写代码，把一条采购制度变成能办完的流程
 
 我给公司定了条规矩，单笔采购达到 5000 元，要拿两份报价给财务主管复核。现在员工申请买一台 6800 元的打印设备，只交了一份报价。**谁能发现少了材料？员工补齐以后，上一轮为什么退回，还能查得到吗？**
 
-在 0.4.1 里，用自己的企业名称、部门和岗位就能试。一个 Agent 查制度，另一个对清单，最后由人确认。两份练习资料、知识库和协作引擎都在一个压缩包内。默认本地运行，不需要模型账号。
+在 0.4.2 里，用自己的企业名称、部门和岗位就能试。一个 Agent 查制度，另一个对清单，最后由人确认。两份练习资料、知识库和协作引擎都在一个压缩包内。默认本地运行，不需要模型账号。
 
-[跟着实机截图操作](docs/quickstart.md)　·　[查看版本说明](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.4.1)
+[跟着实机截图操作](docs/quickstart.md)　·　[查看版本说明](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.4.2)
 
-![青屿办公用品公司的企业空间，两份资料、两位 Agent 和一条自行配置的采购流程](docs/screenshots/v040/hub.png)
+![青屿办公用品公司的企业空间，两份资料、两位 Agent 和一条自行配置的采购流程](docs/screenshots/v042/hub.png)
 
 ## 第一次打开，先从自己的企业开始
 
@@ -32,25 +36,27 @@
 
 ### 员工与两个 Agent 怎么分工
 
+![协作工作台在星空中展开，办理时可从下方切到知识库查依据](docs/screenshots/v042/workspace.png)
+
 给第一位取名「采购制度查证员」，指定查证工具，负责找出制度原文和版本。第二位叫「报价核验员」，负责检查金额条件、勾选的材料和依据版本。流程绑定双方共同获准使用的资料。可以单独新增 Agent，也可以复制一条已有流程改成自己的。
 
-![配置查证员、核验员及共同资料](docs/screenshots/v040/agents.png)
+![配置查证员、核验员及共同资料](docs/screenshots/v042/agents.png)
 
 ### 老板定规则，交给系统逐笔检查
 
 常规材料填「报价 A」。达到 5000 元，追加「报价 B」。复核岗位选财务主管。启用前把表单条件与制度原文放在一起看，特别注意“达到”和“超过”的区别。当前金额条件按大于等于执行。依据换版后，旧规则不能直接用于新的验收。
 
-![流程预览将金额门槛、复核人和引用行号放在一起](docs/screenshots/v040/rule.png)
+![流程预览将金额门槛、复核人和引用行号放在一起](docs/screenshots/v042/rule.png)
 
 ### 缺什么、找谁补，写在同一张单上
 
 第一轮只选报价 A。系统列出缺少报价 B，给出原文出处。这时无法直接验收，复核人可以把要求写清楚，退回经办岗位。
 
-![第一轮实测，6800 元采购缺报价 B，不能结案](docs/screenshots/v040/missing.png)
+![第一轮实测，6800 元采购缺报价 B，不能结案](docs/screenshots/v042/missing.png)
 
 同一个任务号重新打开，报价 A 仍然勾选。再选 B 并提交，两位 Agent 重新查证和核验。申请人不能用相同姓名自行确认，切到错误的岗位也无法完成。选择财务主管并填写不同的模拟姓名，确认后点击「查看回执」，就能找到首轮材料和退回理由。
 
-![第二轮验收后查看原任务两轮办理记录](docs/screenshots/v040/history.png)
+![第二轮验收后查看原任务两轮办理记录](docs/screenshots/v042/history.png)
 
 ## 换成你的业务
 
@@ -64,10 +70,10 @@
 
 [老板手记 · 四篇在线阅读](docs/stories/README.md)　·　[协作架构分册](docs/depth/living-flow.pdf)　·　[企业架构深度版](docs/depth/enterprise-architecture.pdf)　·　[第三方组件](THIRD_PARTY.md)
 
-## 下载联合工作台 0.4.1
+## 下载联合工作台 0.4.2
 
 两个社区仓库的同名压缩包内容一致。任选其一，解压到新的可写目录，保留旧版和原数据。Windows x64 缺少运行环境时按提示选择 1，导入 Word 和文字型 PDF 选 2。核对来源后输入 `DOWNLOAD`，完成后再双击启动。[Windows 说明](docs/windows-local.md)
 
-**[下载 Windows 轻量版](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.1/Jiuliu-Studio-0.4.1-windows-light.zip)**　·　**[下载开发包](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.1/Jiuliu-Studio-0.4.1-developer.zip)**
+**[下载 Windows 轻量版](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.2/Jiuliu-Studio-0.4.2-windows-light.zip)**　·　**[下载开发包](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/download/v0.4.2/Jiuliu-Studio-0.4.2-developer.zip)**
 
 Copyright 2026 玖陆智能科技（内蒙古）有限公司　·　[版权声明](NOTICE)　·　[Apache-2.0](LICENSE)

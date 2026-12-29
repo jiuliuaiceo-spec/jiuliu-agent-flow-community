@@ -1,6 +1,16 @@
 # 玖陆AI · 企业协作工作台
 
-**LIVING OS 社区版 0.4.1** 将企业知识库 LIVING KNOWLEDGE 和协作引擎 LIVING FLOW 放进同一个本地工作台。你可以从空白企业起步，导入制度，配置两位 Agent，把查证、核验、补件和人工复核串成自己的第一条流程。离线即可运行，模型只提供参考意见。
+**LIVING OS 社区版 0.4.2** 将企业知识库 LIVING KNOWLEDGE 和协作引擎 LIVING FLOW 放进同一个本地工作台。你可以从空白企业起步，导入制度，配置两位 Agent，把查证、核验、补件和人工复核串成自己的第一条流程。离线即可运行，模型只提供参考意见。
+
+## 在星球首页办一笔业务
+
+在星球首页点「开始续保演练」，打开 028 号车的任务。在办理说明里写一句话，先别提交。点下方「知识库」查「续保」，再点「协作工作台」，就能接着填。
+
+**怎么收起**　点右上角的 ×、底部小星球或按 Esc。查看原文或放大图谱时，先按 Esc 退出这一层。
+
+**怎样接着做**　同一企业内，收起再打开可以接着看搜索结果和图谱。当前步骤里没提交的办理说明和勾选也会保留。刷新、切换企业或关闭浏览器前请先保存，临时状态不会跨企业带过去。
+
+示例和新建企业分开保存。要导入练习资料，请回到星球首页点「创建我的企业」。如需更换工作台版本，请完整备份旧目录，在独立目录解压新包，避免混用程序文件。
 
 ## 先选一个压缩包
 
@@ -76,9 +86,9 @@ Windows 轻量版和开发包都能运行同一个工作台，下载其中一个
 
 ## 从两个 wheel 重新组装
 
-在协作仓源码根目录执行 `python deploy/assemble.py ./wheels ./studio-bundle`。wheels 中须包含两个 0.4.1 版的 py3-none-any.whl，先核验发行摘要。目标目录须尚不存在。进入新目录运行 Start.cmd、Start.command 或 Docker Compose。该命令仅组装通用基础版，不捆绑解释器、Office 或 Temporal。
+在协作仓源码根目录执行 `python deploy/assemble.py ./wheels ./studio-bundle`。wheels 中须包含两个 0.4.2 版的 py3-none-any.whl，先核验发行摘要。目标目录须尚不存在。进入新目录运行 Start.cmd、Start.command 或 Docker Compose。该命令仅组装通用基础版，不捆绑解释器、Office 或 Temporal。
 
 ## 项目入口和版权
 
 Copyright 2026 玖陆智能科技（内蒙古）有限公司。自有代码采用 Apache-2.0，原始许可与第三方说明随包提供，见 licenses 文件夹。
-[生命系统](https://github.com/jiuliuaiceo-spec/living-os) · [企业记忆系统](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community) · [企业神经系统](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community) · [图文操作指南](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.4.1/docs/quickstart.md)
+[生命系统](https://github.com/jiuliuaiceo-spec/living-os) · [企业记忆系统](https://github.com/jiuliuaiceo-spec/jiuliu-knowledge-community) · [企业神经系统](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community) · [图文操作指南](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.4.2/docs/quickstart.md)

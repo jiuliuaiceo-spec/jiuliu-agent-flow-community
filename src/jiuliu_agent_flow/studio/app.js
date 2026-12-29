@@ -1,8 +1,9 @@
 import {enterprise} from './enterprise.js'
+import {createCabin} from './cabin.js'
 import {mountOrbit} from './orbit.js'
 import {graphMarkup,mountGraph} from './graph.js'
 'use strict';
-let unmountGraph=null, unmountOrbit=null;
+let unmountOrbit=null;
 const $=sel=>document.querySelector(sel);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={home:'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z',book:'M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14',graph:'M6 7l11 2M6 9l4 8m3 0 5-6M7 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M14 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-5v6l4 2',plus:'M5 12h14M12 5v14',arrow:'M4 12h16m-6-6 6 6-6 6',file:'M6 3h8l5 5v13H5V3h1m7 0v6h6M8 13h8m-8 4h5',agent:'M4 7h16v12H4zM12 3v4M8 12v2m8-2v2M2 11v4m20-4v4',check:'M4 12l5 5L20 6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',refresh:'M4 12a8 8 0 0 1 14-5l2 2m0-5v5h-5m5 3a8 8 0 0 1-14 5l-2-2m0 5v-5h5'};
@@ -27,32 +28,133 @@ function modal(h,b){$('#dTitle').textContent=h;$('#inside').innerHTML=b+'<div ro
 function failure(e){const t=e.message||'请求失败';if(panel.open){$('#modalError').textContent=t;$('#modalError').scrollIntoView({block:'nearest'})}else toast(t,true)}
 async function api(name,data={}){const r=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'local','X-Workspace':space,...(name.startsWith('model/')?{'X-Studio-Session':sessionId()}:{})},body:JSON.stringify(data)});const value=await r.json();if(!r.ok)throw new Error(value.error||'操作未完成，请刷新。');return value}
 async function load(job){S=await api('state',{job:job||''})}
+const cabin=createCabin()
+const views=new Map()
+let revision, surfaceSpace, currentView, noteDraft
 const biz=enterprise({esc,btn,api,modal,toast,ico,tag,call,card,refs,show,load,run,preview,jobLink,
- get:()=>S,model:()=>currentModel,enter:async id=>{
-   const old=space
-   space=id
-   try{await load()}catch(e){space=old;throw e}
-   sessionStorage.setItem('jlSpace',space)
-   draftId=null;query='';lastHits=[];selectedRef=[];focusEdges=[];focusKey='';pending=null
-   biz.reset()
-   syncModel(await api('model/status'))
-   show('orbit')
- }})
-function show(where=tab){
- if(S.company&&where==='orbit')where='desk'
+ get:()=>S,model:()=>currentModel,enter:enterSpace})
+
+// Commit the switch only after both reads succeed. Never pair the old screen with a new tenant.
+async function enterSpace(id){
+ const old=space
+ let data,model
+ space=id
+ try{
+   data=await api('state',{job:''})
+   model=await api('model/status')
+   sessionStorage.setItem('jlSpace',id)
+ }catch(error){space=old;throw error}
+ discardViews()
+ noteDraft=null;surfaceSpace=undefined
+ draftId=null;query='';lastHits=[];selectedRef=[];focusEdges=[];focusKey='';direction='both';pending=null
+ biz.reset()
+ S=data
+ syncModel(model)
+ show(S.company?'desk':'orbit')
+}
+
+function foldView(){
+ if(currentView)currentView.scroll=content.scrollTop
+ cabin.fold()
+}
+function discardViews(){
+ for(const view of views.values())view.cleanup?.()
+ views.clear()
+ currentView=null
+ content.replaceChildren()
+}
+function keepNote(){
+ if(!currentView?.noteKey)return
+ const memo=content.querySelector('#memo')
+ if(memo)noteDraft={key:currentView.noteKey,text:memo.value,
+   items:Array.from(content.querySelectorAll('input[type="checkbox"]'),input=>[input.value,input.checked])}
+}
+function noteKey(){
+ const c=S.current
+ return c?.stage==='employee'?JSON.stringify([space,c.job,c.turn,c.template,c.stage]):null
+}
+function fillNote(){
+ if(!noteDraft||currentView.noteKey!==noteDraft.key)return
+ const memo=content.querySelector('#memo')
+ if(!memo)return
+ memo.value=noteDraft.text
+ const items=new Map(noteDraft.items)
+ for(const input of content.querySelectorAll('input[type="checkbox"]')){
+   if(items.has(input.value))input.checked=items.get(input.value)
+ }
+}
+function refreshScene(fresh){
+ if(fresh){
+   unmountOrbit?.()
+   $('#scene').innerHTML=orbit()
+   const pages=S.company?{desk:'企业空间',...tabs}:tabs
+   $('#nav').innerHTML=Object.entries(pages).map(([k,v])=>btn(ico(k==='desk'?'layers':k)+'<span>'+v+'</span>','nav','','data-key="'+k+'" aria-controls="orbitOutput"')).join('')
+   clock()
+   unmountOrbit=mountOrbit()
+   cabin.reset()
+ }else{
+   // Only change data-bearing labels. Keep the star, its canvas, the roles and the query mounted.
+   const template=document.createElement('template')
+   template.innerHTML=orbit()
+   for(const selector of ['.wingHead small','.orbitAction','.quickRow','.actor strong','.actor small']){
+     const updated=template.content.querySelectorAll(selector)
+     document.querySelectorAll('#scene '+selector).forEach((node,i)=>node.replaceWith(updated[i]))
+   }
+ }
+}
+// Fold keeps the current DOM intact. Switching modules detaches inactive controls and their
+// reference tables together; successful data changes invalidate all stale views.
+function show(where=tab,navigation=false){
+ const fresh=surfaceSpace!==space
  if(!S.company&&where==='desk')where='orbit'
+ if(fresh&&S.company&&where==='orbit')where='desk'
  document.title='玖陆 · 生命系统 | '+(S.company?.name||'栖云示例车队')
  Object.assign(roles,S.current?.rule?{employee:S.current.rule.submit,research:S.current.rule.actors.research.name,check:S.current.rule.actors.check.name}:{employee:'车队专员',research:'查证 Agent',check:'核验 Agent'})
- const pages=S.company?{desk:'企业空间',...tabs}:tabs
  document.body.classList.toggle('company',!!S.company)
+ if(panel.open)panel.close()
+ toast('')
+ const nextRevision=JSON.stringify(S)
+ const changed=fresh||nextRevision!==revision
+ keepNote()
+ if(noteDraft?.key!==noteKey())noteDraft=null
+ if(changed){
+   discardViews()
+   if(!fresh&&navigation){query='';lastHits=[]}
+   revision=nextRevision
+   refreshScene(fresh)
+   surfaceSpace=space
+ }
+ if(where==='orbit'){tab=where;return}
+ if(currentView){
+   if(!$("#orbitOutput").hidden)currentView.scroll=content.scrollTop
+   if(currentView.key!==where)currentView.nodes.append(...content.childNodes)
+ }
+ tab=where
+ document.body.classList.toggle('graph-page',tab==='graph')
+ const previous=views.get(tab)
+ if(!navigation&&previous){previous.cleanup?.();views.delete(tab)}
+ const reuse=views.get(tab)
+ const origin=S.company?.name||'栖云示例车队 · 模拟企业'
+ cabin.present(tab,tab==='desk'?'企业空间':tabs[tab],origin,ico(tab==='desk'?'layers':tab,23))
+ if(reuse){
+   if(currentView!==reuse)content.replaceChildren(reuse.nodes)
+   currentView=reuse
+   selectedRef=reuse.refs
+   focusEdges=reuse.edges
+   content.scrollTop=reuse.scroll||0
+   return
+ }
+ selectedRef=[]
+ focusEdges=[]
+ const html=({home:S.company?biz.task:home,book,graph,log,desk:biz.dashboard})[tab]()
+ content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+html
+ currentView={key:tab,refs:selectedRef,edges:focusEdges,nodes:document.createDocumentFragment(),noteKey:tab==='home'?noteKey():null}
+ views.set(tab,currentView)
+ if(tab==='graph'&&$('.kg-root'))currentView.cleanup=mountGraph($('.kg-root'),S,focusKey,direction,focusEdges,esc,lineRange,value=>{direction=value;show('graph')})
+ fillNote()
+ content.scrollTop=0
+}
 
- unmountOrbit?.();unmountOrbit=null
- unmountGraph?.();unmountGraph=null
- document.body.classList.toggle('graph-page',where==='graph')
- if(panel.open)panel.close();tab=where;selectedRef=[];toast('');$('.local').textContent=S.engine==='temporal'?'本地 Temporal':'本地运行';document.body.classList.toggle('landing',tab==='orbit');$('#nav').innerHTML=Object.entries(pages).map(([k,v])=>btn(ico(k==='desk'?'layers':k)+v,'nav',tab===k?'active':'','data-key="'+k+'" '+(tab===k?'aria-current="page"':''))).join('');
-content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+({home:S.company?biz.task:home,book,graph,log,orbit,desk:biz.dashboard})[tab]();if(tab==='orbit'){clock();unmountOrbit=mountOrbit()}
- if(tab==='graph'&&$('.kg-root'))unmountGraph=mountGraph($('.kg-root'),S,focusKey,direction,focusEdges,esc,lineRange,value=>{direction=value;show('graph')})
- window.scrollTo(0,0);content.focus({preventScroll:true});}
 function refs(rows){return rows.map((row,idx)=>{let i=selectedRef.push(row.citation)-1,r=row.citation;return '<div class="quote"><span class="refno">['+(idx+1)+']</span> '+esc(row.excerpt)+'<br>'+btn(ico('file',16)+esc(S.docs.find(d=>d.id===r.document&&d.version===r.version)?.title||r.document)+' · v'+r.version+' · 第 '+lineRange(r)+' 行','cite','plain','data-i="'+i+'"')+'</div>'}).join('')||'<div class="blank">未找到可核实的条文</div>'}
 function art(){return '<svg class="art" viewBox="0 0 406 210" role="img" aria-label="一辆沿协作路线行驶的示例车"><defs><pattern id="p" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#91daca" opacity=".27"/></pattern><linearGradient id="cab" x2="0" y2="1"><stop stop-color="#defbd8"/><stop offset="1" stop-color="#70d4b0"/></linearGradient></defs><rect width="406" height="210" fill="url(#p)"/><g fill="none" stroke-linejoin="round"><path d="M8 185L140 109H254L387 32M30 204l133-77h112l127-73" stroke="#336765" stroke-width="2"/><path d="M15 195l135-78h112L396 40" stroke="#94dbba" stroke-width="2" stroke-dasharray="6 7"/><path d="M34 61l48 30 51-32 116 69 69-41 55 33" stroke="#72c4a3" stroke-width="2"/><g fill="#163d40" stroke="#9deac4" stroke-width="2"><circle cx="34" cy="61" r="7"/><circle cx="133" cy="59" r="6"/><circle cx="318" cy="87" r="7"/><circle cx="373" cy="120" r="7"/></g></g><g transform="translate(69,42)"><ellipse cx="135" cy="126" rx="114" ry="15" fill="#102f34"/><path fill="url(#cab)" d="M30 76l19-30q7-10 25-10h72q17 0 31 13l27 26 29 6q11 3 13 15v15l-10 5H23L10 108V91q1-9 20-15Z"/><path fill="#205458" d="M45 73l14-23q4-5 14-5h33v28zm70-28h31q12 0 23 10l19 18h-73Z"/><path d="M114 77v30m8-22h16m-80 0h15" stroke="#369680" stroke-width="3" stroke-linecap="round"/><path d="M218 87l23 3 3 9h-14Z" fill="#fff2b0"/><path d="M12 90h17v7H11" fill="#ef9b66"/><g stroke="#132e36" stroke-width="10" fill="#8ea9a5"><circle cx="58" cy="115" r="16"/><circle cx="201" cy="115" r="16"/></g></g><circle cx="286" cy="40" r="22" fill="#a9f6ce"/><path d="M276 40l7 7 13-15" stroke="#19483b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>'}
 const fresh=()=>btn(ico('plus',17)+'新建任务','new','ghost');
@@ -163,7 +265,8 @@ let currentModel={enabled:false},pending=null
 function sessionId(){const k='studio-session-'+space;let id=sessionStorage.getItem(k)
  if(!id){id=crypto.randomUUID();sessionStorage.setItem(k,id)}return id}
 function syncModel(m){
- currentModel=m;$('#topModel').textContent=m.enabled?'模型已配置':'模型设置'
+ currentModel=m
+ const label=$('#modelLabel');if(label)label.textContent=m.enabled?'模型已配置':'模型设置'
  const hint=$('#engineHint');if(hint)hint.textContent=m.enabled?'模型问答':'离线检索'
 }
 function clock(){
@@ -186,28 +289,36 @@ function motif(kind){
 const navTo=(k,l,cls='plain')=>btn(l,'nav',cls,'data-key="'+k+'"')
 function orbit(){
  const c=S.current,live=c&&!c.terminal&&c.stage!=='done',n=S.jobs.filter(j=>!j.terminal).length
- const actor=(pos,ic,name,desc)=>btn('<i>'+ico(ic,25)+'</i><strong>'+name+'</strong><small>'+desc+'</small>','role','actor '+pos,'data-key="'+pos+'"')
+ const company=S.company,team=Object.values(S.agents||{})
+ const roleName=(key,fallback)=>team.find(a=>a.kind===key)?.name||fallback
+ const actor=(pos,ic,name,desc)=>btn('<i>'+ico(ic,25)+'</i><strong title="'+esc(name)+'">'+esc(name)+'</strong><small>'+esc(desc)+'</small>','role','actor '+pos,'data-key="'+pos+'"')
  const wing=(k,ic,name,sub,cta)=>navTo(k,'<span class="wingHead">'+ico(ic)+name+'<small>'+sub+'</small></span><b>'+tabs[k]+'</b>'+motif(k)+'<span class="wingFoot">'+cta+ico('arrow',21)+'</span>','wing '+k)
  const shortcut=(k,ic,name,desc)=>navTo(k,'<i>'+ico(ic)+'</i><span>'+name+'<small>'+esc(desc)+'</small></span>'+ico('arrow',16),'short')
- const trigger=live?navTo('home',ico('plane')+'继续原任务','go'):btn(ico('plane')+'开始续保演练','start','go')
+ const trigger=company?(live?navTo('home',ico('plane')+'继续办理','go'):btn(ico('plane')+'发起新任务','new','go')):live?navTo('home',ico('plane')+'继续原任务','go'):btn(ico('plane')+'开始续保演练','start','go')
  return '<div class="universe"><div id="cosmos" aria-hidden="true"><div id="skyDust"></div><canvas id="lights"></canvas></div><canvas id="weave" aria-hidden="true"></canvas><div class="mast"><div id="clock"></div><h1>玖陆 · 生命系统</h1><div class="quick">'+btn(ico('spark',16)+' 知识问答','ask','plain')+btn(ico('layers',16)+' 切换企业','biz-switch','plain')+'</div></div>'+
- '<div class="galaxy"><div id="fields" aria-hidden="true"></div>'+wing('book','layers','企业记忆',S.docs.length+' 份文档','查阅原件与版本')+
- '<section class="centerStage" aria-label="续保协作角色">'+
+ '<div class="galaxy"><div class="trajectory" aria-hidden="true"></div><div id="fields" aria-hidden="true"></div>'+wing('book','layers','企业记忆',S.docs.length+' 份文档','查阅原件与版本')+
+ '<section class="centerStage" aria-label="协作角色">'+
  '<div id="starwell"><div id="spectrum" class="starlit" aria-hidden="true"><div id="platform"></div><div id="rim"></div><div id="far"></div>'+
  '<div id="earth" class="stellar"><canvas id="globe"></canvas></div><div id="near"></div></div>'+
  '<button type="button" id="enter" aria-label="进入协作工作台" title="拖动旋转星球，点击进入协作工作台" data-act="nav" data-key="home"></button></div>'+
- actor('nw','search','查证 Agent','查找依据')+actor('ne','plane','老板','派单验收')+actor('sw','file','员工','提交材料')+actor('se','shield','核验 Agent','核对清单')+
- '<div class="orbitAction">'+btn(ico('plus',18)+'创建我的企业','biz-setup','go bizCreate')+'<div class="bizDemo">'+trigger+'</div><p>栖云示例车队　·　模拟企业</p></div></section>'+
+ actor('nw','search',roleName('research','查证 Agent'),'查找依据')+actor('ne','plane',company?.reviewer||'老板',company?'人工复核':'派单验收')+actor('sw','file',company?.role||'员工','提交材料')+actor('se','shield',roleName('check','核验 Agent'),'核对清单')+
+ '<div class="orbitAction">'+(company?navTo('desk',ico('layers',18)+'企业空间','go bizCreate'):btn(ico('plus',18)+'创建我的企业','biz-setup','go bizCreate'))+'<div class="bizDemo">'+trigger+'</div><p>'+esc(company?.name||'栖云示例车队　·　模拟企业')+'</p></div></section>'+
  wing('graph','graph','第二层知识图谱',S.edges?.length?S.edges.length+' 条关系':'可回溯','探索引用与岗位')+'</div>'+
- '<div class="quickRow">'+shortcut('home','user','任务与协作',live?stages[c.stage]+' · 第 '+c.turn+' 轮':'老板派单 · 员工补件')+
- btn('<i>'+ico('plus')+'</i><span>发起新任务<small>车辆交接 · 续保核验</small></span>'+ico('arrow',16),'new','short')+
+ '<div class="quickRow">'+shortcut('home','user','任务与协作',live?stages[c.stage]+' · 第 '+c.turn+' 轮':company?'材料提交 · 人工复核':'老板派单 · 员工补件')+
+ btn('<i>'+ico('plus')+'</i><span>发起新任务<small>'+(company?'选择企业流程':'车辆交接 · 续保核验')+'</small></span>'+ico('arrow',16),'new','short')+
  shortcut('log','shield','待办与回执',n+' 笔待办 · '+S.jobs.length+' 笔任务')+'</div>'+
  '<div class="dock"><button data-act="ask" class="dockBtn">'+ico('book')+'<span id="engineHint">'+(currentModel.enabled?'模型问答':'离线检索')+'</span></button>'+
- '<form id="omni"><input id="phrase" aria-label="查询制度或提问" placeholder="查制度、看岗位，或问问续保需要什么材料" maxlength="200" required autocomplete="off"><button aria-label="提交问题">'+ico('spark',24)+'</button></form>'+
- '<button class="dockBtn" data-act="settings">模型设置<i>'+ico('tune',21)+'</i></button></div>'+
- '<div class="under">'+navTo('home','协作工作台')+navTo('book','企业知识库')+navTo('graph','关系图谱')+btn('使用说明','how','plain')+'<button class="plain" type="button" id="motion">暂停动效</button><span>'+esc(S.engine==='temporal'?'本地 Temporal':'本地 SQLite')+'</span></div></div>'
+ '<form id="omni"><input id="phrase" aria-label="查询制度或提问" placeholder="'+(company?'查制度、看岗位，或搜索企业资料':'查制度、看岗位，或问问续保需要什么材料')+'"  maxlength="200" required autocomplete="off"><button aria-label="提交问题">'+ico('spark',24)+'</button></form>'+
+ '<button class="dockBtn" data-act="settings" aria-label="模型设置"><span id="modelLabel">'+(currentModel.enabled?'模型已配置':'模型设置')+'</span><i>'+ico('tune',21)+'</i></button></div>'+
+ '<div class="under"><span class="homeLinks">'+navTo('home','协作工作台')+navTo('book','企业知识库')+navTo('graph','关系图谱')+'</span>'+btn('切换企业','biz-switch','plain spaceSwitch')+btn('使用说明','how','plain')+'<button class="plain" type="button" id="motion">暂停动效</button><span>'+esc(S.engine==='temporal'?'本地 Temporal':'本地 SQLite')+'</span></div></div>'
 }
 function roleHelp(k){
+ if(S.company){
+  const actor=$('.actor.'+k)
+  const label=actor.querySelector('strong').textContent
+  const hints={nw:'查找本企业授权范围内的制度依据。',ne:'对照企业流程和提交材料，作出退回或验收决定。',sw:'根据当前任务的清单提交材料，退回时可在原单补齐。',se:'核对流程要求和实际材料，标出缺项。'}
+  return modal(label,'<p>'+hints[k]+'</p><div class="actions">'+navTo('desk','企业空间','btn')+navTo('home','协作工作台','ghost')+'</div>')
+ }
  const r={nw:['查证 Agent','从当前制度和岗位分工表查找明确依据，保留引用版本和行号。可以额外请你配置的模型研读原文。'],ne:['老板','发起演练或继续待办。核对材料与制度后，由你退回补件或确认结案。'],sw:['员工','按实际情况提交材料。第一轮可只交行驶证复印件，收到退回后沿原任务补交上期保单。'],se:['核验 Agent','按模板逐项核对材料。缺项、条文已改或引用不完整时，不能结案。模型建议不改变核验结果。']}[k]
  modal(r[0],'<p>'+r[1]+'</p><div class="actions">'+navTo('home','进入协作工作台','btn')+navTo('book','查阅原件','ghost')+'</div>')
 }
@@ -264,8 +375,8 @@ async function act(el){
  const a=el.dataset.act,k=el.dataset.key,v=Number(el.dataset.version)||null,c=S?.current;
  if(a?.startsWith('biz-'))return biz.act(a.slice(4),k||'')
  switch(a){
- case 'retry':space='';sessionStorage.removeItem('jlSpace');await load();syncModel(await api('model/status'));return show('orbit');
- case 'orbit':await load(c?.job);return show('orbit')
+ case 'retry':return enterSpace('')
+ case 'orbit':return foldView()
  case 'role':return roleHelp(k)
  case 'settings':syncModel(await api('model/status'));return settings()
  case 'offline':syncModel(await api('model/configure',{offline:true}));panel.close();return toast('已切回离线体验')
@@ -275,7 +386,7 @@ async function act(el){
  case 'sendModel':return sendModel()
  case 'cancel':return panel.close()
  case 'how':return help()
- case 'nav':await load(c?.job);query='';return show(k);
+ case 'nav':await load(c?.job);return show(k,true);
  case 'open':await load(k);return show('home');
  case 'new':return S.company?biz.launch():newTask();
  case 'graph':focusKey=k||'renewal';direction='both';return show('graph');
@@ -326,5 +437,12 @@ document.addEventListener('change',e=>{
  if(e.target.id==='template')$('#taskTitle').value=S.templates[e.target.value].title;
 });
 document.addEventListener('submit',e=>{if(e.target.id==='search'){e.preventDefault();run(async()=>{let next=$('#q').value.trim();lastHits=await api('search',{q:next});query=next;show('book')})}});
-$('#help').onclick=()=>{if(!waiting)help()};$('#close').onclick=()=>panel.close();
+$('#close').onclick=()=>panel.close()
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||event.repeat||panel.open||waiting||!document.body.classList.contains('has-work'))return
+ event.preventDefault()
+ const expand=content.querySelector('.kg-focus .expand')
+ if(expand)expand.click()
+ else foldView()
+})
 run(async()=>{try{await load();syncModel(await api('model/status'));show()}catch(e){content.innerHTML=card('未能加载本地数据','<p>请检查本机服务是否在运行。</p><div class="actions">'+btn('重新连接','retry')+'</div>');throw e}});
