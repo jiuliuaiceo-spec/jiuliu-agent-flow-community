@@ -1,0 +1,26 @@
+"""Offline Studio resources must also be present in an installed wheel."""
+import re
+import unittest
+
+from jiuliu_agent_flow.studio import ASSETS, HERE
+
+
+class StudioAssetsTests(unittest.TestCase):
+    def test_local_asset_graph(self):
+        html = (HERE / ASSETS["/"][0]).read_text(encoding="utf-8")
+        linked = set(re.findall(r'(?:href|src)="([^"]+)"', html))
+        self.assertTrue({"/graph.css", "/app.css", "/orbit.css", "/app.js"} <= linked)
+        for path in linked:
+            self.assertIn(path, ASSETS)
+        js = (HERE / "app.js").read_text(encoding="utf-8")
+        modules = set(re.findall(r"""from ['"]\./([^'"]+)['"]""", js))
+        self.assertTrue({"orbit.js", "graph.js"} <= modules)
+        for module in modules:
+            self.assertEqual(ASSETS["/" + module], (module, "text/javascript"))
+
+    def test_assets_available_from_distribution(self):
+        for path, (file, kind) in ASSETS.items():
+            with self.subTest(path=path):
+                self.assertTrue((HERE / file).read_bytes())
+                if path.endswith(".css"):
+                    self.assertEqual(kind, "text/css")

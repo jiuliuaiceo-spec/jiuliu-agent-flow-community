@@ -13,6 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/graph.js": ("graph.js", "text/javascript"), "/graph.css": ("graph.css", "text/css"),
           "/orbit.js": ("orbit.js", "text/javascript"), "/orbit.css": ("orbit.css", "text/css"),
           "/app.css": ("app.css", "text/css"), "/mark.svg": ("mark.svg", "image/svg+xml")}
 

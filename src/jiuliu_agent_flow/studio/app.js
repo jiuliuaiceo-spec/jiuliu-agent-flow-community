@@ -1,5 +1,7 @@
 import {redraw} from './orbit.js'
+import {graphMarkup,mountGraph} from './graph.js'
 'use strict';
+let unmountGraph=null;
 const $=sel=>document.querySelector(sel);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={home:'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z',book:'M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14',graph:'M6 7l11 2M6 9l4 8m3 0 5-6M7 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M14 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-5v6l4 2',plus:'M5 12h14M12 5v14',arrow:'M4 12h16m-6-6 6 6-6 6',file:'M6 3h8l5 5v13H5V3h1m7 0v6h6M8 13h8m-8 4h5',agent:'M4 7h16v12H4zM12 3v4M8 12v2m8-2v2M2 11v4m20-4v4',check:'M4 12l5 5L20 6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',refresh:'M4 12a8 8 0 0 1 14-5l2 2m0-5v5h-5m5 3a8 8 0 0 1-14 5l-2-2m0 5v-5h5'};
@@ -23,16 +25,42 @@ function modal(h,b){$('#dTitle').textContent=h;$('#inside').innerHTML=b+'<div ro
 function failure(e){const t=e.message||'请求失败';if(panel.open){$('#modalError').textContent=t;$('#modalError').scrollIntoView({block:'nearest'})}else toast(t,true)}
 async function api(name,data={}){const r=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'local',...(name.startsWith('model/')?{'X-Studio-Session':sessionId}:{})},body:JSON.stringify(data)});const value=await r.json();if(!r.ok)throw new Error(value.error||'操作未完成，请刷新。');return value}
 async function load(job){S=await api('state',{job:job||''})}
-function show(where=tab){if(panel.open)panel.close();tab=where;selectedRef=[];toast('');$('.local').textContent=S.engine==='temporal'?'本地 Temporal':'本地运行';document.body.classList.toggle('landing',tab==='orbit');$('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>btn(ico(k)+v,'nav',tab===k?'active':'','data-key="'+k+'" '+(tab===k?'aria-current="page"':''))).join('');
-content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+({home,book,graph,log,orbit})[tab]();if(tab==='orbit'){clock();redraw()}window.scrollTo(0,0);content.focus({preventScroll:true});}
+function show(where=tab){
+ unmountGraph?.();unmountGraph=null
+ document.body.classList.toggle('graph-page',where==='graph')
+ if(panel.open)panel.close();tab=where;selectedRef=[];toast('');$('.local').textContent=S.engine==='temporal'?'本地 Temporal':'本地运行';document.body.classList.toggle('landing',tab==='orbit');$('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>btn(ico(k)+v,'nav',tab===k?'active':'','data-key="'+k+'" '+(tab===k?'aria-current="page"':''))).join('');
+content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+({home,book,graph,log,orbit})[tab]();if(tab==='orbit'){clock();redraw()}
+ if(tab==='graph'&&$('.kg-root'))unmountGraph=mountGraph($('.kg-root'),S,focusKey,direction,focusEdges,esc,lineRange,value=>{direction=value;show('graph')})
+ window.scrollTo(0,0);content.focus({preventScroll:true});}
 function refs(rows){return rows.map((row,idx)=>{let i=selectedRef.push(row.citation)-1,r=row.citation;return '<div class="quote"><span class="refno">['+(idx+1)+']</span> '+esc(row.excerpt)+'<br>'+btn(ico('file',16)+esc(S.docs.find(d=>d.id===r.document&&d.version===r.version)?.title||r.document)+' · v'+r.version+' · 第 '+lineRange(r)+' 行','cite','plain','data-i="'+i+'"')+'</div>'}).join('')||'<div class="blank">未找到可核实的条文</div>'}
 function art(){return '<svg class="art" viewBox="0 0 406 210" role="img" aria-label="一辆沿协作路线行驶的示例车"><defs><pattern id="p" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#91daca" opacity=".27"/></pattern><linearGradient id="cab" x2="0" y2="1"><stop stop-color="#defbd8"/><stop offset="1" stop-color="#70d4b0"/></linearGradient></defs><rect width="406" height="210" fill="url(#p)"/><g fill="none" stroke-linejoin="round"><path d="M8 185L140 109H254L387 32M30 204l133-77h112l127-73" stroke="#336765" stroke-width="2"/><path d="M15 195l135-78h112L396 40" stroke="#94dbba" stroke-width="2" stroke-dasharray="6 7"/><path d="M34 61l48 30 51-32 116 69 69-41 55 33" stroke="#72c4a3" stroke-width="2"/><g fill="#163d40" stroke="#9deac4" stroke-width="2"><circle cx="34" cy="61" r="7"/><circle cx="133" cy="59" r="6"/><circle cx="318" cy="87" r="7"/><circle cx="373" cy="120" r="7"/></g></g><g transform="translate(69,42)"><ellipse cx="135" cy="126" rx="114" ry="15" fill="#102f34"/><path fill="url(#cab)" d="M30 76l19-30q7-10 25-10h72q17 0 31 13l27 26 29 6q11 3 13 15v15l-10 5H23L10 108V91q1-9 20-15Z"/><path fill="#205458" d="M45 73l14-23q4-5 14-5h33v28zm70-28h31q12 0 23 10l19 18h-73Z"/><path d="M114 77v30m8-22h16m-80 0h15" stroke="#369680" stroke-width="3" stroke-linecap="round"/><path d="M218 87l23 3 3 9h-14Z" fill="#fff2b0"/><path d="M12 90h17v7H11" fill="#ef9b66"/><g stroke="#132e36" stroke-width="10" fill="#8ea9a5"><circle cx="58" cy="115" r="16"/><circle cx="201" cy="115" r="16"/></g></g><circle cx="286" cy="40" r="22" fill="#a9f6ce"/><path d="M276 40l7 7 13-15" stroke="#19483b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>'}
 const fresh=()=>btn(ico('plus',17)+'新建任务','new','ghost');
+// Each step reflects persisted workflow state, never a simulated response.
+function agentStrip(stage,result,stale) {
+ const captions=['老板派单','员工补件','查证 Agent','核验 Agent','老板验收']
+ const hints=['已创建','提交材料单','查制度与岗位','逐项核对材料','由人决定']
+ const progress=['create','employee','research','check','review','done'].indexOf(stage)
+ const verified=stale?'依据已变化':result.decision==='ready'?'材料已齐':result.supported?'发现缺项':'依据待核'
+ const receipt=['任务已登记','材料已提交',stale?'依据已变化':result.supported?'已定位依据':'依据待核',verified,'人工已确认']
+ const colors=['#277bfc','#2486e7','#2063ee','#00a699','#1471fa']
+ const person='<circle cx="36" cy="27" r="9"/><path d="M19 50q0-12 17-12t17 12v2H19Z"/>'
+ const board='<rect x="22" y="18" width="28" height="36" rx="5"/><rect x="28" y="15" width="16" height="7" rx="3" stroke="white" stroke-width="2"/><path d="M29 31h14m-14 7h14m-14 7h9" stroke="white" stroke-width="3"/>'
+ const agent='<path d="M36 15v9" stroke="currentColor" stroke-width="3"/><circle cx="36" cy="14" r="3.5"/><rect x="17" y="22" width="38" height="29" rx="12"/><rect x="22" y="27" width="28" height="17" rx="8" fill="#072e77"/><path d="M30 34v4m12-4v4" stroke="#87fffc" stroke-width="4" stroke-linecap="round"/><path d="M13 33v8m46-8v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'
+ const seal='<path d="M36 16 52 22v12q0 12-16 21Q20 46 20 34V22Z"/><path d="m28 34 6 6 11-12" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none"/>'
+ const badge=['','', '<circle cx="53" cy="49" r="7" fill="white" stroke="#165ada" stroke-width="3"/><path d="m58 54 6 6" stroke="#165ada" stroke-width="4" stroke-linecap="round"/>','<circle cx="53" cy="48" r="10" fill="#03bfa6" stroke="white" stroke-width="2"/><path d="m48 48 4 4 6-7" fill="none" stroke="white" stroke-width="2.6"/>','']
+ return '<ol class="agent-strip" aria-label="本轮进度">'+captions.map((name,i)=>{
+   const status=i<progress?receipt[i]:i===progress?hints[i]:'等待上一步'
+   const ink=colors[i]
+   const glyph='<svg class="pilot" aria-hidden="true" viewBox="0 0 72 72" color="'+ink+'"><defs><linearGradient id="step'+i+'" x2=".25" y2="1"><stop stop-color="'+(i===3?'#4aebda':'#55c9ff')+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient></defs><circle cx="36" cy="36" r="32" fill="#fff" stroke="currentColor" stroke-opacity=".16"/><g fill="url(#step'+i+')">'+[person,board,agent,agent,seal][i]+badge[i]+'</g></svg>'
+   return '<li class="'+(i<progress?'passed':i===progress?'working':'next')+'" '+(i===progress?'aria-current="step"':'')+'><div>'+glyph+'</div><span><strong>'+name+'</strong><small>'+status+'</small></span></li>'
+ }).join('')+'</ol>'
+}
+
 function home(){
  let c=S.current,n=S.jobs.filter(j=>!j.terminal).length;
  if(!c)return top('协作工作台','在一家公司里，体验人和 Agent 如何一起办事。')+'<section class="banner"><div><div class="over">栖云示例车队　 /　 场景 01</div><h2>这辆车，续保资料齐了吗？</h2><p>从老板派单开始，替员工补交材料，让两位 Agent 查制度、核清单。最后由你决定退回或验收。</p><div class="actions">'+btn('开始续保演练 '+ico('arrow',17),'start')+btn('其他任务','new','ghost')+'</div></div>'+art()+'</section><div class="grid">'+card('一笔任务的五个环节',['老板派单','员工补件','查证 Agent','核验 Agent','老板验收'].map((s,i)=>'<div class="row">'+lookup(s,['user','file','book','agent','check'][i],['选定车辆与核对事项','对照实际收到的资料勾选，允许缺项','从知识库检索制度和岗位表，列出原文','逐项核对实际材料与引用版本','有缺项就退回原单，补齐后再确认'][i])+tag('0'+(i+1),'gray')+'</div>').join(''))+card('共用知识库',links(S.docs),btn('查看图谱','graph','plain'))+'</div>';
- let s=c.stage,r=c.result,t=S.templates[c.template],index=['create','employee','research','check','review','done'].indexOf(s),done=s==='done';
- let steps='<div class="stage">'+['老板派单','员工补件','查找依据','核验材料','老板验收'].map((v,i)=>'<div class="step '+(i<index?'ok':i===index?'now':'')+'"><i>'+(i<index?ico('check',16):i+1)+'</i>'+v+'</div>').join('')+'</div>';
+ let s=c.stage,r=c.result,t=S.templates[c.template],done=s==='done';
+ const steps=agentStrip(s,r,c.stale)
  let main='<div class="tagline">'+tag(done?'已结案':stages[s])+esc(({employee:'车队专员',research:'查证 Agent',check:'核验 Agent',review:'老板',done:'老板已确认'})[s])+'</div>';
  if(s==='employee'){
   main+='<h2>收到哪些材料？</h2><p class="intro">只勾选实际收到的材料，再提交给两位 Agent 处理。</p>';
@@ -63,30 +91,28 @@ function timeline(c,n=2048){return '<ol class="trail">'+c.history.slice(-n).reve
 function log(){return top('任务记录','按原任务号续办。切换任务不会丢失已提交的进度。',fresh())+card('全部任务',S.jobs.map(jobLink).join('')||'<div class="blank">还没有任务，请先创建一笔。</div>',tag(S.jobs.length+' 笔'))}
 function book(){return top('共用知识库','员工与两个 Agent 从这里查阅同一批原件，引用随任务保存。','<div class="actions compact">'+btn(ico('spark',16)+'知识问答','ask','ghost')+btn('导入文件','import','ghost')+btn(ico('plus',16)+'新建文档','write')+'</div>')+card('查找条款','<form class="filter" id="search"><input aria-label="查询关键词" id="q" value="'+esc(query)+'" maxlength="240" placeholder="例如：运营主管、续保" required><button class="btn">搜索</button>'+(query?btn('清除','clear','ghost'):'')+'</form>'+(query?refs(lastHits):'<small>仅检索当前选中且有效的版本。历史引用能回到当时的段落。</small>'))+card('文档目录',links(S.docs),tag(S.docs.length+' 份','gray'))}
 function graph(){
- if(!S.docs.some(d=>d.id===focusKey))focusKey=S.docs[0].id;
- const active=focusKey;
- focusEdges=S.edges.filter(e=>(e.source===active&&direction!=='in')||(e.target_type==='document'&&e.target===active&&direction!=='out'));
- const short=t=>t.length>9?t.slice(0,8)+'…':t;
- let filtered=focusEdges.slice(0,8),h=Math.max(314,Math.ceil(filtered.length/2)*88+35),mid=h/2;
- let art='<svg aria-label="所选文档的相邻关系" role="group" viewBox="0 0 590 '+h+'"><defs><marker orient="auto" id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3"><path fill="#4b9a88" d="M0 0L6 3L0 6Z"/></marker></defs>';
- let nodes='';
- const entity=(e,rev)=>rev?title(e.source):e.target_type==='document'?title(e.target):e.target;
- filtered.forEach((e,i)=>{
-   const rev=e.source!==active,left=i%2===0,m=left?Math.ceil(filtered.length/2):Math.floor(filtered.length/2),y=mid+(Math.floor(i/2)-(m-1)/2)*84;
-   const x=left?85:505,l=left?153:437,r=left?219:371,a=(l+r)/2;
-   const path=rev?'M'+l+' '+y+' Q'+a+' '+y+' '+r+' '+mid:'M'+r+' '+mid+' Q'+a+' '+y+' '+l+' '+y;
-   art+='<path d="'+path+'" fill="none" stroke="#4b9a88" stroke-width="1.6" marker-end="url(#ar)"/>';
-   nodes+='<g role="button" tabindex="0" aria-label="查看关系来源，'+esc(entity(e,rev))+'" data-act="edge" data-i="'+i+'"><rect x="'+(x-68)+'" y="'+(y-28)+'" width="136" height="56" rx="10" fill="#fff" stroke="#bfd7cc"/><text x="'+x+'" y="'+(y-3)+'" text-anchor="middle" font-size="14" fill="#143b36">'+esc(short(entity(e,rev)))+'</text><text x="'+x+'" y="'+(y+17)+'" text-anchor="middle" font-size="12" fill="#12654f">'+(rev?'被':'')+esc(S.kinds[e.kind])+(e.resolved?'':' · 待补')+'</text></g>';
- });
- art+=nodes+'<g role="button" tabindex="0" aria-label="打开中心文档" data-act="doc" data-key="'+esc(active)+'"><rect x="219" y="'+(mid-33)+'" width="152" height="66" rx="12" fill="#17443e"/><text x="295" y="'+(mid-3)+'" text-anchor="middle" font-size="15" fill="#fff">'+esc(short(title(active)))+'</text><text x="295" y="'+(mid+17)+'" text-anchor="middle" font-size="12" fill="#a4f5cb">当前文档</text></g></svg>';
- let controls='<div class="filter"><select aria-label="中心文档" id="center">'+S.docs.map(d=>'<option value="'+esc(d.id)+'" '+(d.id===active?'selected':'')+'>'+esc(d.title)+'</option>').join('')+'</select><select aria-label="关系方向" id="direction">'+[['both','全部关系'],['out','从这里出发'],['in','反向查找']].map(([k,v])=>'<option value="'+k+'" '+(direction===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>';
- return top('第二层知识图谱','从原件上的明确关系生成。点相邻节点核对原文，选择反向查找可看谁引用了这份文件。',btn(ico('refresh',16)+'重建图谱','rebuild','ghost'))+'<div class="grid">'+card('关系视图',controls+'<div class="diagram">'+art+'</div><p class="muted">箭头从来源指向关联对象。'+(focusEdges.length>8?'图中只展示前 8 条。':'')+(S.edges.length===200?'全库超过显示窗口时仅展示前 200 条，请使用命令行查询完整关系。':'')+'图谱只提供线索，判断业务职责请核对原文。</p>')+card('关系与出处',focusEdges.map((e,i)=>btn('<div><b class="word">'+esc(entity(e,e.source!==active))+'</b><small>'+(e.source===active?'':'被')+esc(S.kinds[e.kind])+' · v'+e.version+' · 第 '+e.citation.first_line+' 行</small></div>'+ico('arrow',15),'edge','row','data-i="'+i+'"')).join('')||'<div class="blank">这个方向没有关系。</div>',tag(focusEdges.length+' 条'))+'</div>'
+ if(!S.docs.length)return card('关系图谱','<div class="blank">先在知识库新建或导入一份文档。</div>')
+ if(!S.docs.some(d=>d.id===focusKey))focusKey=S.docs[0].id
+ focusEdges=S.edges.filter(e=>(e.source===focusKey&&direction!=='in')||
+   (e.target_type==='document'&&e.target===focusKey&&direction!=='out'))
+ return graphMarkup(S,focusKey,esc,ico('refresh',16))
 }
-async function doc(key,v,ref){
+async function doc(key,v,ref,edge){
  const data=await api('doc',{key,version:v||null}),head=data.history.find(v=>v.selected).version,ver=v||head,readOnly=key.startsWith('QY-');
  const mark=ref&&await api('cite',{citation:ref});
- const lines=data.text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);const line=lines.map((s,i)=>'<span class="'+(ref&&i+1>=ref.first_line&&i+1<=ref.last_line?'focused':'')+'">'+esc(s)+'</span>').join('\n');
- modal((lines.find(l=>l.trim())||key).trim().replace(/^#+\s*/,'').slice(0,80),'<div class="split"><div class="token">'+esc(key)+' · v'+ver+'</div>'+tag(ver===head?'选中版本':'历史版本',ver===head?'':'orange')+'</div>'+(mark?call('引用一致 · 第 '+lineRange(ref)+' 行<br>'+esc(mark.excerpt)):'')+'<pre>'+line+'</pre><div class="actions">'+(!readOnly?(head===ver?btn('修订文档','edit','ghost','data-key="'+esc(key)+'" data-version="'+head+'"'):btn('切回此版本','use','ghost','data-key="'+esc(key)+'" data-version="'+ver+'" data-head="'+head+'"')):'')+btn('在图谱中查看','graph','ghost','data-key="'+esc(key)+'"')+'</div><h3 class="section">版本历史</h3>'+data.history.map(h=>'<div class="row"><span>'+docBtn(key,h.version,'查看 v'+h.version)+(h.selected?'　当前':'')+'<small class="token">'+esc(h.source_hash.slice(0,24))+'…</small></span>'+tag(h.searchable?'可检索':'已留存','gray')+'</div>').join(''));
+ const lines=data.text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);// Keep the verified paragraph citation intact. Narrow the highlight only for an explicit matching declaration.
+ let hit=ref
+ if(edge&&mark){
+   const kind={company:'公司',role:'岗位',tag:'标签',references:'引用',supersedes:'替代'}[edge.kind]
+   const index=lines.findIndex((s,i)=>{
+     if(i+1<ref.first_line||i+1>ref.last_line)return false
+     const field=s.trim().match(/^(?:[-*+]\s+)?(引用|替代|岗位|公司|标签)\s*[:：]\s*(.+)$/)
+     return field?.[1]===kind&&field[2].split(/[,，、;；]/).some(v=>v.trim()===edge.target)
+   })
+   if(index>=0)hit={first_line:index+1,last_line:index+1}
+ }
+ const line=lines.map((s,i)=>'<span class="'+(hit&&i+1>=hit.first_line&&i+1<=hit.last_line?'focused':'')+'">'+esc(s)+'</span>').join('\n');
+ modal((lines.find(l=>l.trim())||key).trim().replace(/^#+\s*/,'').slice(0,80),'<div class="split"><div class="token">'+esc(key)+' · v'+ver+'</div>'+tag(ver===head?'选中版本':'历史版本',ver===head?'':'orange')+'</div>'+(mark?call('引用一致 · 第 '+lineRange(hit)+' 行<br>'+esc(hit===ref?mark.excerpt:lines[hit.first_line-1])):'')+'<pre>'+line+'</pre><div class="actions">'+(!readOnly?(head===ver?btn('修订文档','edit','ghost','data-key="'+esc(key)+'" data-version="'+head+'"'):btn('切回此版本','use','ghost','data-key="'+esc(key)+'" data-version="'+ver+'" data-head="'+head+'"')):'')+btn('在图谱中查看','graph','ghost','data-key="'+esc(key)+'"')+'</div><h3 class="section">版本历史</h3>'+data.history.map(h=>'<div class="row"><span>'+docBtn(key,h.version,'查看 v'+h.version)+(h.selected?'　当前':'')+'<small class="token">'+esc(h.source_hash.slice(0,24))+'…</small></span>'+tag(h.searchable?'可检索':'已留存','gray')+'</div>').join(''));
 }
 function editor(key,ver,value='',isFile=false){
  const meta='data-key="'+esc(key)+'" data-version="'+ver+'"';
@@ -229,7 +255,7 @@ async function act(el){
  case 'history':return showHistory();
  case 'doc':return doc(k,v);
  case 'cite':{const ref=selectedRef[Number(el.dataset.i)];return doc(ref.document,ref.version,ref)}
- case 'edge':{const ref=focusEdges[Number(el.dataset.i)].citation;return doc(ref.document,ref.version,ref)}
+ case 'edge':{const edge=focusEdges[Number(el.dataset.i)],ref=edge.citation;return doc(ref.document,ref.version,ref,edge)}
  case 'write':return editor('',0);
  case 'edit':return editor(k,v,(await api('doc',{key:k,version:v})).text);
  case 'import':return editor('',0,'',true);
@@ -270,7 +296,6 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('g[data-act]')){e.preventDefault();run(()=>act(e.target))}});
 document.addEventListener('change',e=>{
  if(e.target.id==='center'){focusKey=e.target.value;show('graph')}
- if(e.target.id==='direction'){direction=e.target.value;show('graph')}
  if(e.target.id==='template')$('#taskTitle').value=S.templates[e.target.value].title;
 });
 document.addEventListener('submit',e=>{if(e.target.id==='search'){e.preventDefault();run(async()=>{let next=$('#q').value.trim();lastHits=await api('search',{q:next});query=next;show('book')})}});
