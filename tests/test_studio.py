@@ -12,7 +12,7 @@ if importlib.util.find_spec("jiuliu_knowledge"):
     from jiuliu_agent_flow.studio.service import Studio, Notice, SAMPLES, TEMPLATES
 
 
-@unittest.skipUnless(importlib.util.find_spec("jiuliu_knowledge"), "requires jiuliu-knowledge 0.3.0")
+@unittest.skipUnless(importlib.util.find_spec("jiuliu_knowledge"), "requires jiuliu-knowledge 0.4.0")
 class StudioCase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

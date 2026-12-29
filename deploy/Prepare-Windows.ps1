@@ -43,6 +43,30 @@ function Get-LivingArtifacts {
     }
 }
 
+# Windows PowerShell may inherit PowerShell 7 module paths. Hash locally without
+# importing Microsoft.PowerShell.Utility or trusting the parent's module order.
+function Get-LivingSha256 {
+    param([string] $File)
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [IO.File]::OpenRead($File)
+        try { [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-', '') }
+        finally { $stream.Dispose() }
+    } finally { $hash.Dispose() }
+}
+
+function Assert-LivingWritable {
+    param([string] $Root)
+    $probe = [IO.Path]::Combine($Root, '.jl-write-' + [guid]::NewGuid().ToString('N'))
+    try {
+        $file = [IO.FileStream]::new($probe, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write,
+            [IO.FileShare]::None, 1, [IO.FileOptions]::DeleteOnClose)
+        try { $file.WriteByte(1) } finally { $file.Dispose() }
+    } catch {
+        throw '工作台目录无法写入。请重新解压到您有写入权限的本地短路径，例如 D:\Jiuliu，再双击 Start.cmd。'
+    }
+}
+
 function Assert-LivingRuntime {
     param([string] $Folder)
     $pins = @{
@@ -58,7 +82,7 @@ function Assert-LivingRuntime {
         $path = [IO.Path]::Combine($Folder, $entry.Key)
         if (-not [IO.File]::Exists($path) -or
             ([IO.File]::GetAttributes($path) -band [IO.FileAttributes]::ReparsePoint) -or
-            (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $entry.Value) { throw $errorText }
+            (Get-LivingSha256 $path) -ne $entry.Value) { throw $errorText }
     }
 }
 
@@ -70,6 +94,7 @@ function Assert-LivingDestination {
             throw '未找到完整的工作台。请把整份轻量包解压后再运行本工具。'
         }
     }
+    Assert-LivingWritable $Root
     $runtime = [IO.Path]::Combine($Root,'runtime')
     $office = [IO.Path]::Combine($Root,'office')
     if (Test-Path -LiteralPath $office) {
@@ -203,7 +228,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     try { Start-LivingPreparation $PSScriptRoot }
     catch {
         Write-Host ('准备未完成。' + $_.Exception.Message) -ForegroundColor Red
-        Write-Host '若中断后已出现完整 runtime，可选 3 补齐解析组件。其他情况请使用新的解压目录。'
+        Write-Host '若中断后已出现完整 runtime，可选 3 补齐解析组件。网络失败请确认官方源可访问，再双击 Prepare-Windows.cmd。校验失败请核对发行包后解压到新目录，保留原数据。'
         exit 1
     }
 }

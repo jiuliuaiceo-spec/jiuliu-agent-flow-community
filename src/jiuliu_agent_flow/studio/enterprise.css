@@ -1,0 +1,99 @@
+/* Company setup shares the blue-white desk. The landing planet remains local. */
+.orbitAction .bizCreate{background:linear-gradient(115deg,#caefff,#8edcff);color:#052b52;border-color:#e5ffff;font-weight:700}
+.orbitAction .bizCreate svg{color:#064d8a}
+.orbitAction .bizDemo .go{font-size:14px;border:none;box-shadow:none;padding:5px 17px;background:#041831b8;margin-top:6px}
+.orbitAction .bizDemo .go:hover{background:#0b467a}
+.orbitAction .bizDemo+p{margin-top:3px;font-size:12px}
+.bizField,.bizPick label{display:grid;gap:6px;font-size:14px;min-width:0;font-weight:600;margin-top:13px}
+.bizField input,.bizField select,.bizPick input{width:100%;min-width:0;font-weight:400;font-size:15px}
+.bizFields,.bizPick,.bizColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bizPick{margin:4px 0 15px}
+.bizPick label,.agentBox,.scope,.suggestion{border:1px solid #cddff9;border-radius:14px;background:#f4f9ff;padding:14px;overflow-wrap:anywhere}
+.bizPick label{border-style:dashed}
+.bizPick input[type=file]{font-size:12px;background:white;padding:10px 5px}
+.bizPick input::file-selector-button{background:#e1edff;color:#144fa9;border:0;border-radius:6px;padding:6px;cursor:pointer}
+.agentBox,.scope,.suggestion,.batchRows,.spaceList{margin-top:14px}
+.agentBox b,.suggestion b{color:#1257c2}
+.agentBox svg{vertical-align:middle}
+.scope,.batchRows,.spaceList{display:grid;gap:6px;max-height:32vh;overflow:auto}
+.scope{padding:9px}
+.scope label{display:flex;align-items:center;gap:10px;padding:7px 9px;background:#fff;border-radius:8px;cursor:pointer}
+.scope input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:#165fdc}
+.scope label:hover{box-shadow:inset 0 0 0 1px #5893ed}
+.suggestion p,.suggestion small,.batchRows small,#commonDocs small{display:block;margin:5px 0;white-space:pre-line;color:#344e75}
+.suggestion .missingBiz{color:#963906;font-weight:650}
+.batchRows>div{padding:9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.batchRows small{font-size:12px}
+.batchRows .badge{white-space:normal;overflow-wrap:anywhere}
+.bizGuide{padding-left:20px;line-height:2}
+.flowRibbon{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 15px;margin:4px 0 14px;background:#edf6ff;border-radius:12px;color:#5980b0;font-size:14px}
+.flowRibbon b{color:#1854a7}
+.bizTrack{padding:16px clamp(10px,3vw,60px);border:1px solid #d2e8ff;gap:6px}
+.bizTrack b{padding:6px 12px}
+.bizTrack b.at{color:white;background:#1558d1;border-radius:14px}
+.enterprise{overflow-wrap:anywhere;max-width:1280px;margin:0 auto}
+.enterprise .bizKicker{font-size:12px;letter-spacing:.13em;color:#2661b8;margin-bottom:9px;font-weight:650}
+.bizBanner{display:grid;grid-template-columns:minmax(0,1.3fr) .8fr minmax(180px,.6fr);gap:2%;align-items:center;position:relative;isolation:isolate;overflow:hidden;padding:30px 4%;margin-bottom:23px;border-radius:23px;border:1px solid #c6ddff;background:radial-gradient(ellipse at 62% 110%,#abdfff,transparent 54%),linear-gradient(110deg,white 4%,#ebf6ff 42%,#cbe2ff);box-shadow:0 12px 38px #2a63c00d}
+.bizBanner:before{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,#4887ca19 1px,transparent 1px),linear-gradient(#4887ca19 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(115deg,transparent 30%,#111);z-index:-1}
+.bizBanner h1{font-size:clamp(23px,2.2vw,35px)}
+.bizBanner p{color:#416088;margin-top:8px}
+.bizSignal{position:relative;display:grid;place-items:center;min-height:150px;pointer-events:none;z-index:-1}
+.bizSignal b{display:grid;place-items:center;color:white;width:78px;height:78px;border-radius:100%;background:radial-gradient(circle at 65% 30%,#87f4ff,#3589ff 44%,#0f52c9 78%);box-shadow:0 0 0 8px #ffffff4a,0 0 35px #30a9ff,inset 0 0 17px #e3fdff}
+.bizSignal i{position:absolute;width:95%;height:48%;border:1px solid #388bef95;border-radius:50%;transform:rotate(-23deg)}
+.bizSignal i:nth-child(2){transform:rotate(37deg);width:80%;border-color:white}
+.bizSignal i:nth-child(3){transform:rotate(-65deg);width:70%;border-color:#3680d480}
+.bizSignal i:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#2887ff;top:45%;left:-5px;box-shadow:0 0 0 4px #fff9}
+.bizCount{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:6px 12px;color:#385781}
+.bizCount b{font-size:24px;text-align:right;color:#134ea6}
+.bizSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 22px}
+.bizSteps button{display:grid;justify-items:start;text-align:left;position:relative;gap:7px;padding:20px;border-radius:16px;background:white;border:1px solid #d6e5fb;color:#1e4073;cursor:pointer;font:inherit}
+.bizSteps button.now,.bizSteps button:hover{border-color:#78a8ff;box-shadow:0 7px 24px #164bc312;background:linear-gradient(125deg,#e1f1ff,white)}
+.bizSteps i{display:grid;place-items:center;position:absolute;top:14px;right:16px;border-radius:12px;color:#1767cf;width:37px;height:37px;background:#e8f4ff}
+.bizSteps .now i{color:white;background:#1766e3}
+.bizSteps span{font-size:12px;color:#2866ad;line-height:30px}
+.bizSteps strong{font-size:18px}
+.enterprise .bizColumns{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);margin:16px 0}
+.enterprise .bizColumns>.card{margin:0!important}
+.bizEmpty{color:#5b7093;padding:23px 0 9px}
+.flowItem{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.flowItem>div{flex:1;min-width:120px}
+.flowItem small,.bizChain small{display:block}
+.bizChain div{display:grid;grid-template-columns:36px 1fr;gap:2px 10px;padding:12px 0}
+.bizChain span{display:grid;place-items:center;color:#1260c9;border-radius:100%;width:36px;height:36px;background:#e3f1ff;grid-row:span 2}
+.enterprise .card>.split,.enterprise .top.split{flex-wrap:wrap}
+@media(max-width:960px){
+ .bizSteps{grid-template-columns:1fr 1fr}
+ .bizBanner{grid-template-columns:minmax(0,1fr) 25%}
+ .bizSignal{display:none}
+ .enterprise .bizColumns{grid-template-columns:minmax(0,1fr)}
+ .company header .local{display:none}
+}
+@media(max-width:650px){
+ .bizFields,.bizPick{grid-template-columns:100%;gap:3px}
+ .bizBanner{display:block;padding:20px}
+ .bizCount{display:flex;gap:5px;font-size:12px;margin-top:15px}
+ .bizCount b{font-size:18px}
+ .bizSteps{gap:9px}
+ .bizSteps button{padding:12px;gap:4px}
+ .bizSteps strong{font-size:16px}
+ .bizSteps i{right:8px;top:9px;width:29px;height:29px}
+ .flowRibbon{gap:4px;font-size:12px;padding:8px}
+ .bizTrack b{padding:4px}
+ .orbitAction .bizDemo .go{padding:4px 9px;font-size:12px}
+ .bizBanner .actions{gap:5px}
+ .bizBanner .btn{padding:10px}
+}
+/* Local page. Public sites are contacted only when a visitor follows a link. */
+.studioCredits,.studioCredits div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.studioCredits{font-size:13px;line-height:1.6;gap:4px 22px;padding:13px 12px 17px;color:#506886}
+.studioCredits div{gap:6px 18px}
+.studioCredits a{color:#1753a7;text-underline-offset:4px;text-decoration:none}
+.studioCredits a:hover,.studioCredits a:focus-visible{text-decoration:underline}
+.landing .studioCredits{color:#b1cce7}
+.landing .studioCredits a{color:#a4ddff}
+.landing .universe{min-height:calc(100svh - 52px)}
+@media(max-width:700px){
+ .studioCredits{font-size:12px;padding-inline:8px}
+ .studioCredits div{gap:4px 12px}
+ .landing .universe{min-height:calc(100svh - 75px)}
+}

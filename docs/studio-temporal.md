@@ -7,7 +7,7 @@
 使用 Python 3.11 或更高版本，在同一虚拟环境内安装同版本的知识库和带 `temporal` 选项的协作包。从[项目首页](../README.md)下载任一联合包并解压，在 `JiuliuStudio/packages/` 目录打开终端。以下安装命令使用该目录里的两个 wheel。安装可选依赖需要可用的软件包源，离线环境可添加 `--no-index --find-links ./wheelhouse` 并提前备齐依赖。
 
 ```sh
-python -m pip install ./jiuliu_knowledge-0.3.0-py3-none-any.whl "./jiuliu_agent_flow-0.3.0-py3-none-any.whl[temporal]"
+python -m pip install ./jiuliu_knowledge-0.4.0-py3-none-any.whl "./jiuliu_agent_flow-0.4.0-py3-none-any.whl[temporal]"
 ```
 
 另行准备可信的 [Temporal CLI](https://github.com/temporalio/cli/releases) 可执行文件。本例使用 CLI 1.11.0 和 Python SDK 1.38.0。启动时指定可执行文件路径，工作台不会代为下载。使用全新的本地目录，避免与其他工作台实例混用。

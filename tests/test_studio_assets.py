@@ -8,7 +8,7 @@ from jiuliu_agent_flow.studio import ASSETS, HERE
 class StudioAssetsTests(unittest.TestCase):
     def test_local_asset_graph(self):
         html = (HERE / ASSETS["/"][0]).read_text(encoding="utf-8")
-        linked = set(re.findall(r'(?:href|src)="([^"]+)"', html))
+        linked = set(re.findall(r'(?:href|src)="(/[^"]+)"', html))
         self.assertTrue({"/graph.css", "/app.css", "/orbit.css", "/app.js"} <= linked)
         for path in linked:
             self.assertIn(path, ASSETS)
@@ -24,3 +24,13 @@ class StudioAssetsTests(unittest.TestCase):
                 self.assertTrue((HERE / file).read_bytes())
                 if path.endswith(".css"):
                     self.assertEqual(kind, "text/css")
+
+    def test_public_credits_are_opt_in(self):
+        html = (HERE / "index.html").read_text(encoding="utf8")
+        self.assertIn("© 2026 玖陆智能科技（内蒙古）有限公司", html)
+        self.assertIn("Apache-2.0", html)
+        urls = re.findall(r'<a href="([^"]+)" target="_blank" rel="noopener noreferrer">', html)
+        prefix = "https://github.com/jiuliuaiceo-spec/"
+        for name in ("living-os", "jiuliu-knowledge-community", "jiuliu-agent-flow-community"):
+            self.assertIn(prefix+name, urls)
+        self.assertNotRegex(html, r'<(?:link|script|img)[^>]+(?:src|href)="https?://')

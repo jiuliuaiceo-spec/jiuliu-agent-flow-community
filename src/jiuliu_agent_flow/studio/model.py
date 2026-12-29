@@ -91,7 +91,22 @@ class Settings:
                     has_key=bool(self.key), local=self.local)
 
 
-def check_numbers(answer, sources):
+def grounded_draft(answer, sources):
+    """For rule design, let a model select whole clauses, never rewrite conditions."""
+    normalize = lambda text: "".join(text.split())
+    offered = normalize(answer)
+    exact = []
+    for i, source in enumerate(sources, 1):
+        for sentence in re.split(r"(?<=[。！？])|\n", source["excerpt"]):
+            sentence = sentence.strip()
+            if len(sentence) >= 5 and normalize(sentence) in offered:
+                exact.append(f"{sentence} [{i}]")
+    if not exact:
+        return "请直接核对下方制度摘录。", "模型没有返回可逐字匹配的完整条文，未采用其解释。"
+    return "\n".join(exact), "仅展示可与原件逐字匹配的原句。未提及的条件请对照原件补充。"
+
+
+def check_numbers(answer, sources, question=""):
     """A narrow mismatch signal, not a verifier of the meaning or full answer."""
     excerpt = "\n".join(v["excerpt"] for v in sources)
     for value in re.findall(r"\[([0-9]+)\]", answer):
@@ -101,6 +116,9 @@ def check_numbers(answer, sources):
     plain = re.sub(r"\[[0-9]{1,3}\]", "", answer)
     numbers = set(re.findall(r"[0-9]+(?:\.[0-9]+)?", excerpt))
     offered = set(re.findall(r"[0-9]+(?:\.[0-9]+)?", plain))
+    supplied = set(re.findall(r"[0-9]+(?:\.[0-9]+)?", question))
+    if offered - numbers and not (offered - numbers - supplied):
+        return "部分数字仅来自提问，请与原件规定的条件分别核对。"
     if offered - numbers:
         return "回答中的数字未在摘录中找到。请以原件为准，核对后再使用。"
     return ""
@@ -169,10 +187,17 @@ def _current_sources(kb, question):
 
 def _basis(studio, data):
     """Read committed evidence under Studio's lock. Never resume or advance a task."""
-    require(("job" in data) != ("q" in data), "请选择一个知识问题或一项任务。")
+    require(sum(k in data for k in ("job", "q", "draft")) == 1, "请选择一个知识问题或一项任务。")
     with studio.lock, Library(studio.lib) as kb:
         facts = None
-        if "job" in data:
+        if "draft" in data:
+            from .company import suggest
+            require(studio.sid and type(data["draft"]) is str, "请在自己的企业中选择制度。")
+            candidates = suggest(kb, data["draft"])["sources"]
+            question = ("请逐字摘录涉及材料、金额条件、经办岗位和复核岗位的完整原句，保留条件和金额，"
+                        "每行一句并在末尾标记依据编号。不要改写或推断未写明的常规要求。")
+            context = ["draft", studio.sid, data["draft"]]
+        elif "job" in data:
             job = data["job"]
             require(type(job) is str and re.fullmatch(r"QY-[0-9a-f]{12}", job), "任务号无效。")
             with closing(studio.connect()) as db, studio.ledger() as flow:
@@ -184,7 +209,14 @@ def _basis(studio, data):
             rows = record["sources"]
             candidates = rows if len(rows) <= 3 else [*rows[:2], rows[-1]]
             provided = "、".join(record.get("provided", [])) or "无"
-            subject = TEMPLATES[case["template"]]["query"]
+            if "rule" in case:
+                rule = case["rule"]
+                require(all(a["mode"] == "assist" for a in rule["actors"].values()),
+                        "该任务的 Agent 已限制为本地规则。")
+                subject = (f"{rule['title']}，金额 {case['amount']} 元，复核岗位 {rule['reviewer']}。"
+                           + "；".join(a["duty"] for a in rule["actors"].values()))
+            else:
+                subject = TEMPLATES[case["template"]]["query"]
             require(record.get("supported") and record.get("items"), "条款不能完整匹配清单，请先人工核对。")
             absent = [item for item in record["items"] if item not in record.get("provided", [])]
             needed = "、".join(absent) or "无"
@@ -273,7 +305,7 @@ class ModelService:
             if op == "ask":
                 require(data.get("consent") is True, "请先确认发送预览中的内容。")
         question, sources, context, facts = _basis(studio, data)
-        digest = hashlib.sha256(json.dumps([question, sources, context],
+        digest = hashlib.sha256(json.dumps([getattr(studio, "sid", ""), question, sources, context],
                                            sort_keys=True).encode()).digest()
         result = dict(question=question, sources=sources, model=settings.model)
         with self.lock:
@@ -290,8 +322,11 @@ class ModelService:
         require(self.requests.acquire(blocking=False), "模型正忙，请稍后重新预览。")
         try:
             answer = _chat(settings, question, sources)
+            if "draft" in data:
+                matched, notice = grounded_draft(answer, sources)
+                return sid, dict(result, answer=matched, warning=notice, facts=None)
             if facts and any(item not in answer for item in facts["absent"]):
                 raise ModelError("模型回复漏掉了本地清单的待补材料，已停止展示。请按本轮核验清单办理。")
-            return sid, dict(result, answer=answer, warning=check_numbers(answer, sources), facts=facts)
+            return sid, dict(result, answer=answer, warning=check_numbers(answer, sources, question), facts=facts)
         finally:
             self.requests.release()

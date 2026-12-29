@@ -1,3 +1,4 @@
+import {enterprise} from './enterprise.js'
 import {redraw} from './orbit.js'
 import {graphMarkup,mountGraph} from './graph.js'
 'use strict';
@@ -7,6 +8,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const icons={home:'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z',book:'M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14',graph:'M6 7l11 2M6 9l4 8m3 0 5-6M7 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M14 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',log:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-5v6l4 2',plus:'M5 12h14M12 5v14',arrow:'M4 12h16m-6-6 6 6-6 6',file:'M6 3h8l5 5v13H5V3h1m7 0v6h6M8 13h8m-8 4h5',agent:'M4 7h16v12H4zM12 3v4M8 12v2m8-2v2M2 11v4m20-4v4',check:'M4 12l5 5L20 6',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',refresh:'M4 12a8 8 0 0 1 14-5l2 2m0-5v5h-5m5 3a8 8 0 0 1-14 5l-2-2m0 5v-5h5'};
 function ico(key,n=19){return '<svg viewBox="0 0 24 24" width="'+n+'" height="'+n+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'}
 const tabs={home:'协作工作台',book:'知识库',graph:'关系图谱',log:'任务记录'},roles={employee:'车队专员',research:'查证 Agent',check:'核验 Agent'},stages={employee:'员工补件',research:'查找依据',check:'核验材料',review:'老板验收',done:'已结案'},kinds={dispatched:'已派发',received:'已收件',accepted:'已接单',working:'处理中',done:'已交付',returned:'被退回',resubmitted:'进入下一版',reviewed:'已复核',feedback:'确认完毕'};
+let space=sessionStorage.getItem('jlSpace')||''
 let S, tab='orbit', focusKey='renewal', direction='both',waiting=false,timer,selectedRef=[],focusEdges=[],draftId,importKey,query='',lastHits=[];
 const content=$('#content'), panel=$('#panel');
 const btn=(label,act,cls='btn',extra='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
@@ -23,13 +25,31 @@ const jobLink=(j)=>btn('<div><b class="word">'+esc(j.title)+'</b><small class="t
 function toast(t,err=false){const el=$('#notice');clearTimeout(timer);el.textContent=t;el.className=err?'error':'';timer=setTimeout(()=>el.textContent='',err?5000:1900)}
 function modal(h,b){$('#dTitle').textContent=h;$('#inside').innerHTML=b+'<div role="alert" class="errorText" id="modalError"></div>';if(!panel.open)panel.showModal();panel.scrollTop=0}
 function failure(e){const t=e.message||'请求失败';if(panel.open){$('#modalError').textContent=t;$('#modalError').scrollIntoView({block:'nearest'})}else toast(t,true)}
-async function api(name,data={}){const r=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'local',...(name.startsWith('model/')?{'X-Studio-Session':sessionId}:{})},body:JSON.stringify(data)});const value=await r.json();if(!r.ok)throw new Error(value.error||'操作未完成，请刷新。');return value}
+async function api(name,data={}){const r=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'local','X-Workspace':space,...(name.startsWith('model/')?{'X-Studio-Session':sessionId()}:{})},body:JSON.stringify(data)});const value=await r.json();if(!r.ok)throw new Error(value.error||'操作未完成，请刷新。');return value}
 async function load(job){S=await api('state',{job:job||''})}
+const biz=enterprise({esc,btn,api,modal,toast,ico,tag,call,card,refs,show,load,run,preview,jobLink,
+ get:()=>S,model:()=>currentModel,enter:async id=>{
+   const old=space
+   space=id
+   try{await load()}catch(e){space=old;throw e}
+   sessionStorage.setItem('jlSpace',space)
+   draftId=null;query='';lastHits=[];selectedRef=[];focusEdges=[];focusKey='';pending=null
+   biz.reset()
+   syncModel(await api('model/status'))
+   show('orbit')
+ }})
 function show(where=tab){
+ if(S.company&&where==='orbit')where='desk'
+ if(!S.company&&where==='desk')where='orbit'
+ document.title='玖陆 · 生命系统 | '+(S.company?.name||'栖云示例车队')
+ Object.assign(roles,S.current?.rule?{employee:S.current.rule.submit,research:S.current.rule.actors.research.name,check:S.current.rule.actors.check.name}:{employee:'车队专员',research:'查证 Agent',check:'核验 Agent'})
+ const pages=S.company?{desk:'企业空间',...tabs}:tabs
+ document.body.classList.toggle('company',!!S.company)
+
  unmountGraph?.();unmountGraph=null
  document.body.classList.toggle('graph-page',where==='graph')
- if(panel.open)panel.close();tab=where;selectedRef=[];toast('');$('.local').textContent=S.engine==='temporal'?'本地 Temporal':'本地运行';document.body.classList.toggle('landing',tab==='orbit');$('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>btn(ico(k)+v,'nav',tab===k?'active':'','data-key="'+k+'" '+(tab===k?'aria-current="page"':''))).join('');
-content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+({home,book,graph,log,orbit})[tab]();if(tab==='orbit'){clock();redraw()}
+ if(panel.open)panel.close();tab=where;selectedRef=[];toast('');$('.local').textContent=S.engine==='temporal'?'本地 Temporal':'本地运行';document.body.classList.toggle('landing',tab==='orbit');$('#nav').innerHTML=Object.entries(pages).map(([k,v])=>btn(ico(k==='desk'?'layers':k)+v,'nav',tab===k?'active':'','data-key="'+k+'" '+(tab===k?'aria-current="page"':''))).join('');
+content.innerHTML=(S.missing?.length?call('有 '+S.missing.length+' 笔 Temporal 历史暂不可用，请核对本地服务的保留期限。未重建或覆盖旧记录。',true):'')+({home:S.company?biz.task:home,book,graph,log,orbit,desk:biz.dashboard})[tab]();if(tab==='orbit'){clock();redraw()}
  if(tab==='graph'&&$('.kg-root'))unmountGraph=mountGraph($('.kg-root'),S,focusKey,direction,focusEdges,esc,lineRange,value=>{direction=value;show('graph')})
  window.scrollTo(0,0);content.focus({preventScroll:true});}
 function refs(rows){return rows.map((row,idx)=>{let i=selectedRef.push(row.citation)-1,r=row.citation;return '<div class="quote"><span class="refno">['+(idx+1)+']</span> '+esc(row.excerpt)+'<br>'+btn(ico('file',16)+esc(S.docs.find(d=>d.id===r.document&&d.version===r.version)?.title||r.document)+' · v'+r.version+' · 第 '+lineRange(r)+' 行','cite','plain','data-i="'+i+'"')+'</div>'}).join('')||'<div class="blank">未找到可核实的条文</div>'}
@@ -89,7 +109,7 @@ function home(){
 }
 function timeline(c,n=2048){return '<ol class="trail">'+c.history.slice(-n).reverse().map(e=>'<li><b>'+esc(roles[e.node])+'</b>　'+esc(kinds[e.kind]||e.kind)+'<small>'+new Date(e.at).toLocaleString('zh-CN',{hour12:false})+' · v'+e.revision+'</small></li>').join('')+'</ol>'}
 function log(){return top('任务记录','按原任务号续办。切换任务不会丢失已提交的进度。',fresh())+card('全部任务',S.jobs.map(jobLink).join('')||'<div class="blank">还没有任务，请先创建一笔。</div>',tag(S.jobs.length+' 笔'))}
-function book(){return top('共用知识库','员工与两个 Agent 从这里查阅同一批原件，引用随任务保存。','<div class="actions compact">'+btn(ico('spark',16)+'知识问答','ask','ghost')+btn('导入文件','import','ghost')+btn(ico('plus',16)+'新建文档','write')+'</div>')+card('查找条款','<form class="filter" id="search"><input aria-label="查询关键词" id="q" value="'+esc(query)+'" maxlength="240" placeholder="例如：运营主管、续保" required><button class="btn">搜索</button>'+(query?btn('清除','clear','ghost'):'')+'</form>'+(query?refs(lastHits):'<small>仅检索当前选中且有效的版本。历史引用能回到当时的段落。</small>'))+card('文档目录',links(S.docs),tag(S.docs.length+' 份','gray'))}
+function book(){return top('共用知识库','员工与两个 Agent 从这里查阅同一批原件，引用随任务保存。','<div class="actions compact">'+btn(ico('spark',16)+'知识问答','ask','ghost')+btn('批量导入','biz-batch','ghost')+btn('导入文件','import','ghost')+btn(ico('plus',16)+'新建文档','write')+'</div>')+card('查找条款','<form class="filter" id="search"><input aria-label="查询关键词" id="q" value="'+esc(query)+'" maxlength="240" placeholder="输入制度、岗位或材料关键词" required><button class="btn">搜索</button>'+(query?btn('清除','clear','ghost'):'')+'</form>'+(query?refs(lastHits):'<small>仅检索当前选中且有效的版本。历史引用能回到当时的段落。</small>'))+card('文档目录',links(S.docs),tag(S.docs.length+' 份','gray'))}
 function graph(){
  if(!S.docs.length)return card('关系图谱','<div class="blank">先在知识库新建或导入一份文档。</div>')
  if(!S.docs.some(d=>d.id===focusKey))focusKey=S.docs[0].id
@@ -116,9 +136,11 @@ async function doc(key,v,ref,edge){
 }
 function editor(key,ver,value='',isFile=false){
  const meta='data-key="'+esc(key)+'" data-version="'+ver+'"';
- modal(isFile?'导入文档':key?'修订文档':'新建文档','<p class="muted">只放入虚构或公开材料。原文和历史将保存在本机。</p><label class="field" for="docKey">文档编号</label><input id="docKey" maxlength="80" placeholder="例如：fleet-policy" value="'+esc(key)+'" '+(key?'readonly':'')+'>'+(isFile?'<label class="field" for="file">选择文件</label><input id="file" type="file" accept=".md,.txt,.pdf,.docx"><p class="muted">UTF-8 文本最多 2 MiB。文字型 PDF 和 DOCX 需 Office 扩展，最多 16 MiB。仅保存抽取文字，不做 OCR。</p>':'<label class="field" for="docText">正文与关系</label><textarea id="docText" class="tall" maxlength="2097152" placeholder="# 标题&#10;&#10;在这里填写正文。&#10;&#10;引用：roles&#10;岗位：运营主管&#10;标签：交接">'+esc(value)+'</textarea><small>每项关系单独一行。引用、替代填写文档编号，公司、岗位、标签填写名称。示例为「引用：roles」。</small>')+'<div class="actions">'+btn(isFile?'导入':'保存版本',isFile?'upload':'save','btn',meta)+'</div>');
+ modal(isFile?'导入文档':key?'修订文档':'新建文档','<p class="muted">只放入虚构或公开材料。原文和历史将保存在本机。</p><label class="field" for="docKey">文档编号</label><input id="docKey" maxlength="80" placeholder="例如：office-policy" value="'+esc(key)+'" '+(key?'readonly':'')+'>'+(isFile?'<label class="field" for="file">选择文件</label><input id="file" type="file" accept=".md,.txt,.pdf,.docx"><p class="muted">UTF-8 文本最多 2 MiB。文字型 PDF 和 DOCX 需 Office 扩展，最多 16 MiB。仅保存抽取文字，不做 OCR。</p>':'<label class="field" for="docText">正文与关系</label><textarea id="docText" class="tall" maxlength="2097152" placeholder="# 标题&#10;&#10;在这里填写正文。&#10;&#10;引用：roles&#10;岗位：运营主管&#10;标签：交接">'+esc(value)+'</textarea><small>每项关系单独一行。引用、替代填写文档编号，公司、岗位、标签填写名称。示例为「引用：roles」。</small>')+'<div class="actions">'+btn(isFile?'导入':'保存版本',isFile?'upload':'save','btn',meta)+'</div>');
 }
 function help(){
+ if(S.company)return modal('企业上手指南', '<ol class="bizGuide"><li>在企业空间导入制度，核对预览。没有文件时，在知识库新建文档。</li><li>配置两位 Agent，指定共同使用的制度。</li><li>配置流程并核对材料、金额和复核岗位。需要修改可复制新流程。</li><li>提交申请，故意漏一项，查看退回补件与原单回执。</li></ol>'+call('仅供本机模拟。资料以明文保存在本地数据目录，演练身份不能作为真实授权。')+btn('切换企业','biz-switch','btn ghost'))
+
  modal('使用说明','<p>这是本机模拟企业，角色切换用于演练，没有真实账号或组织权限。数据在当前数据目录内明文保存。请勿输入个人信息、客户资料、密码或真实保单。</p><h3 class="section">走一遍退回与验收</h3><ol><li>从协作工作台创建任务，保留一份缺项，提交材料。</li><li>依次运行查证和核验 Agent，查看条款出处。两者按本地规则执行。另可在模型设置中配置自己的服务，点击预览任务研判，核对摘录并同意后才会发出模型请求。</li><li>以老板身份退回原任务，补齐所有材料后重新运行两个 Agent，亲自确认结案。</li><li>从任务记录查看各轮结果。在知识库修订制度，再从历史任务回查旧引用。</li></ol><h3 class="section">环境边界</h3><p>默认使用 SQLite。如需启动可选的本机 Temporal，请参阅 docs/studio-temporal.md。网页不发送通知，不认定材料真伪，也不会替你审批。</p><h3 class="section">恢复进度</h3><p>关闭窗口后，使用原启动方式和数据目录重启，从任务记录继续。未提交的表单不会保存。</p>');
 }
 function newTask(){
@@ -137,8 +159,8 @@ Object.assign(icons,{
  plane:'M2 15l8-4 9-9 3 1-1 4-8 8-5 6-1-5zM9 9 3 7l2-2 8 1m3 7 1 6-2 2-2-5'
 })
 let currentModel={enabled:false},pending=null
-const sessionId=(()=>{const k='studio-session';let id=sessionStorage.getItem(k)
- if(!id){id=crypto.randomUUID();sessionStorage.setItem(k,id)}return id})()
+function sessionId(){const k='studio-session-'+space;let id=sessionStorage.getItem(k)
+ if(!id){id=crypto.randomUUID();sessionStorage.setItem(k,id)}return id}
 function syncModel(m){
  currentModel=m;$('#topModel').textContent=m.enabled?'模型已配置':'模型设置'
  const hint=$('#engineHint');if(hint)hint.textContent=m.enabled?'模型问答':'离线检索'
@@ -167,11 +189,11 @@ function orbit(){
  const wing=(k,ic,name,sub,cta)=>navTo(k,'<span class="wingHead">'+ico(ic)+name+'<small>'+sub+'</small></span><b>'+tabs[k]+'</b>'+motif(k)+'<span class="wingFoot">'+cta+ico('arrow',21)+'</span>','wing '+k)
  const shortcut=(k,ic,name,desc)=>navTo(k,'<i>'+ico(ic)+'</i><span>'+name+'<small>'+esc(desc)+'</small></span>'+ico('arrow',16),'short')
  const trigger=live?navTo('home',ico('plane')+'继续原任务','go'):btn(ico('plane')+'开始续保演练','start','go')
- return '<div class="universe"><div class="mast"><div id="clock"></div><h1>玖陆 · 生命系统</h1><div class="quick">'+btn(ico('spark',16)+' 知识问答','ask','plain')+navTo('log',ico('log',16)+' 原单跟踪')+'</div></div>'+
+ return '<div class="universe"><div class="mast"><div id="clock"></div><h1>玖陆 · 生命系统</h1><div class="quick">'+btn(ico('spark',16)+' 知识问答','ask','plain')+btn(ico('layers',16)+' 切换企业','biz-switch','plain')+'</div></div>'+
  '<div class="galaxy">'+wing('book','layers','企业记忆',S.docs.length+' 份文档','查阅原件与版本')+
  '<section class="centerStage" aria-label="续保协作角色"><canvas id="orb" aria-hidden="true"></canvas>'+
  actor('nw','search','查证 Agent','查找依据')+actor('ne','plane','老板','派单验收')+actor('sw','file','员工','提交材料')+actor('se','shield','核验 Agent','核对清单')+
- '<div class="orbitAction">'+trigger+'<p>栖云示例车队　·　模拟企业</p></div></section>'+
+ '<div class="orbitAction">'+btn(ico('plus',18)+'创建我的企业','biz-setup','go bizCreate')+'<div class="bizDemo">'+trigger+'</div><p>栖云示例车队　·　模拟企业</p></div></section>'+
  wing('graph','graph','第二层知识图谱',S.edges?.length?S.edges.length+' 条关系':'可回溯','探索引用与岗位')+'</div>'+
  '<div class="quickRow">'+shortcut('home','user','任务与协作',live?stages[c.stage]+' · 第 '+c.turn+' 轮':'老板派单 · 员工补件')+
  btn('<i>'+ico('plus')+'</i><span>发起新任务<small>车辆交接 · 续保核验</small></span>'+ico('arrow',16),'new','short')+
@@ -193,7 +215,7 @@ function settings(){
  '<p class="muted tip">网页配置只在本机服务的会话内存中生效。留空不会复用旧密钥。只使用虚构或公开资料。</p><div class="actions"><button class="btn">保存配置</button>'+btn('恢复启动设置','restoreEnv','ghost')+'</div></form>')
 }
 function askForm(q=''){
- modal(currentModel.enabled?'知识问答':'离线检索','<form id="question"><label class="field" for="askText">想核对哪条制度？</label><input id="askText" value="'+esc(q)+'" required maxlength="200" placeholder="例如　续保提前多少天？"><p class="muted tip">'+(currentModel.enabled?'先查看即将发送的内容，确认后模型才会收到请求。':'只在本机查找原文。开启模型后可依据原文生成回答。')+'</p><div class="actions"><button class="btn">'+(currentModel.enabled?'预览引用':'查找依据')+'</button>'+btn('模型设置','settings','ghost')+'</div></form>')
+ modal(currentModel.enabled?'知识问答':'离线检索','<form id="question"><label class="field" for="askText">想核对哪条制度？</label><input id="askText" value="'+esc(q)+'" required maxlength="200" placeholder="例如　谁负责复核？"><p class="muted tip">'+(currentModel.enabled?'先查看即将发送的内容，确认后模型才会收到请求。':'只在本机查找原文。开启模型后可依据原文生成回答。')+'</p><div class="actions"><button class="btn">'+(currentModel.enabled?'预览引用':'查找依据')+'</button>'+btn('模型设置','settings','ghost')+'</div></form>')
 }
 async function preview(input){
  if(!currentModel.enabled){
@@ -236,8 +258,9 @@ panel.addEventListener('close',()=>{if(!panel.open){pending=null;$('#inside').re
 
 async function act(el){
  const a=el.dataset.act,k=el.dataset.key,v=Number(el.dataset.version)||null,c=S?.current;
+ if(a?.startsWith('biz-'))return biz.act(a.slice(4),k||'')
  switch(a){
- case 'retry':await load();syncModel(await api('model/status'));return show('orbit');
+ case 'retry':space='';sessionStorage.removeItem('jlSpace');await load();syncModel(await api('model/status'));return show('orbit');
  case 'orbit':await load(c?.job);return show('orbit')
  case 'role':return roleHelp(k)
  case 'settings':syncModel(await api('model/status'));return settings()
@@ -250,7 +273,7 @@ async function act(el){
  case 'how':return help()
  case 'nav':await load(c?.job);query='';return show(k);
  case 'open':await load(k);return show('home');
- case 'new':return newTask();
+ case 'new':return S.company?biz.launch():newTask();
  case 'graph':focusKey=k||'renewal';direction='both';return show('graph');
  case 'history':return showHistory();
  case 'doc':return doc(k,v);

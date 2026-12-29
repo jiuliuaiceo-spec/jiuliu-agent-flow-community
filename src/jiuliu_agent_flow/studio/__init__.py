@@ -12,7 +12,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).parent
-ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+ASSETS = {"/enterprise.js": ("enterprise.js", "text/javascript"),
+          "/enterprise.css": ("enterprise.css", "text/css"),
+          "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/graph.js": ("graph.js", "text/javascript"), "/graph.css": ("graph.css", "text/css"),
           "/orbit.js": ("orbit.js", "text/javascript"), "/orbit.css": ("orbit.css", "text/css"),
           "/app.css": ("app.css", "text/css"), "/mark.svg": ("mark.svg", "image/svg+xml")}
@@ -74,7 +76,7 @@ class Handler(BaseHTTPRequestHandler):
                     sid = None
             data = json.loads(self.rfile.read(length))
             current, result = self.server.models.request(
-                self.server.studio, self.path[len("/api/model/"):], data, sid)
+                self.active, self.path[len("/api/model/"):], data, sid)
             if browser is None and current != sid:
                 self._model_cookie = f"{name}={current}; Path=/api/model/; HttpOnly; SameSite=Strict"
         except ModelError as exc:
@@ -90,13 +92,15 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.startswith("/api/"):
             return self.send(404, {})
         try:
+            space = self.headers.get("X-Workspace", "")
+            self.active = self.server.studio.space(space) if space else self.server.studio
             length = int(self.headers.get("Content-Length", "0"))
             if self.path.startswith("/api/model/"):
                 return self._model(length)
-            if not 0 < length <= 24 * 1024 * 1024:
+            if not 0 < length <= (46 if self.path == "/api/batch" else 24) * 1024 * 1024:
                 return self.send(413, {"error": "文件过大，请检查大小限制。"})
             data = json.loads(self.rfile.read(length))
-            result = self.server.studio.request(self.path[5:], data)
+            result = self.active.request(self.path[5:], data)
         except (KeyError, ValueError, TypeError, UnicodeError, RuntimeError, ImportError) as exc:
             msg = str(exc)
             if not msg or len(msg) > 180 or any(c in msg for c in ("\\", "/", "\n")):
@@ -163,12 +167,12 @@ def main():
         except ValueError as exc:
             sys.exit(str(exc))
         except ImportError:
-            sys.exit("请同时安装 0.3.0 的 jiuliu-knowledge 与 jiuliu-agent-flow。")
+            sys.exit("请同时安装 0.4.0 的 jiuliu-knowledge 与 jiuliu-agent-flow。")
         except OSError:
             sys.exit("启动失败，请检查端口占用与数据目录权限。")
         with server:
             url = f"http://127.0.0.1:{server.server_port}/"
-            print(f"玖陆AI · 本地模拟企业  {url}\nCtrl+C 停止。数据保留在选定的本地目录。", flush=True)
+            print(f"玖陆AI · 生命系统社区版 0.4.0  {url}\n© 2026 玖陆智能科技（内蒙古）有限公司 · Apache-2.0\nCtrl+C 停止。数据保留在选定的本地目录。", flush=True)
             if not args.no_browser:
                 threading.Timer(.5, webbrowser.open, args=(url,)).start()
             try:

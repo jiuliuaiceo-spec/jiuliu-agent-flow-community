@@ -4,21 +4,25 @@
 
 [项目首页](../README.md) · [回执对比实测](field-test.md) · [双角色示例](../examples/two_agents.py)
 
-适用于 LIVING FLOW 0.3.0，安装包名为 `jiuliu-agent-flow`。你可以从命令行操作，也可以把 Python 接口嵌进自己的程序。本章的本地模式要求不同进程指向同一台机器上的同一个数据库文件。另见 [Agent SDK、Temporal 服务与 Worker 接入](connect.md)。
+适用于 LIVING FLOW 0.4.0，安装包名为 `jiuliu-agent-flow`。你可以从命令行操作，也可以把 Python 接口嵌进自己的程序。本章的本地模式要求不同进程指向同一台机器上的同一个数据库文件。另见 [Agent SDK、Temporal 服务与 Worker 接入](connect.md)。
 
-## 怎么看协作进度
+先从 [10 分钟无代码操作指南](quickstart.md) 建立自己的企业。从 GitHub 下载联合包，在工作台预览每篇资料、指定两位 Agent 的职责与可用制度，再逐项确认金额条件和岗位。模拟身份只能用于本机演练。
+
+![工作台中的企业流程和岗位](screenshots/v040/hub.png)
+
+## 另一种体验方式 · 车队演练
 
 在“协作工作台”开始续保演练。第一轮保留缺项，看查证 Agent 找到的制度、核验 Agent 指出的缺件和右侧引用。由老板退回，员工在同一任务号补齐上期保单，再查证和核验一次。老板确认后，到“任务记录”核对两轮回执。
 
 页面上每一步的说明对应本单进度。默认演练由本机规则执行，接入模型后需要另行确认发送，模型建议不会改变审批结果。示例角色用于同机演练，不提供企业账号隔离。
 
-[企业架构深度版 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.3.0/docs/depth/enterprise-architecture.pdf)　·　[企业记忆系统 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.3.0/docs/depth/living-knowledge.pdf)　·　[企业神经系统 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.3.0/docs/depth/living-flow.pdf)
+[企业架构深度版 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.4.0/docs/depth/enterprise-architecture.pdf)　·　[企业记忆系统 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.4.0/docs/depth/living-knowledge.pdf)　·　[企业神经系统 PDF](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/raw/refs/tags/v0.4.0/docs/depth/living-flow.pdf)
 
 ## 1. 安装
 
 **只想试用工作台**，按[项目首页](../README.md)下载并完整解压任一联合包，使用包内启动器即可。两个包都包含协作引擎和知识库，wheel 位于 `JiuliuStudio/packages/`，无需单独下载。
 
-**开发者运行下文示例**，准备 Python 3.11 或更新版本，确认自带 `sqlite3`。另取[协作仓 0.3.0 源码](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/archive/refs/tags/v0.3.0.zip)，解压并进入包含 `examples`、`docs` 和 `tests` 的源码根目录。将联合包中 `JiuliuStudio/packages/` 下两个后缀为 `.whl` 的文件复制到此目录。下文所有安装和测试命令均从此处运行。
+**开发者运行下文示例**，准备 Python 3.11 或更新版本，确认自带 `sqlite3`。另取[协作仓 0.4.0 源码](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/archive/refs/tags/v0.4.0.zip)，解压并进入包含 `examples`、`docs` 和 `tests` 的源码根目录。将联合包中 `JiuliuStudio/packages/` 下两个后缀为 `.whl` 的文件复制到此目录。下文所有安装和测试命令均从此处运行。
 
 Windows PowerShell 可以这样创建并激活虚拟环境。
 
@@ -37,20 +41,20 @@ python3 -m venv .venv
 不能激活环境时，可将文中的 `python` 换成 `.\.venv\Scripts\python.exe` 或 `.venv/bin/python`。本章所示基础安装和本地示例都不调用外部服务。
 
 ```sh
-python -m pip install --no-index --no-deps ./jiuliu_agent_flow-0.3.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./jiuliu_agent_flow-0.4.0-py3-none-any.whl
 python -m jiuliu_agent_flow --version
 python -I -B examples/two_agents.py
 python -I -B examples/compare_receipts.py
 ```
 
-预期版本号为 `0.3.0`。两个示例分别以 `example01 done writer revision 2` 和 `attempts=22 stored=19 status=done` 结束。示例使用临时数据库，前者在同一进程中重开连接，后者会启动两个顺序运行的子进程。安装包也提供 `jiuliu-agent-flow` 命令，与 `python -m jiuliu_agent_flow` 等效。
+预期版本号为 `0.4.0`。两个示例分别以 `example01 done writer revision 2` 和 `attempts=22 stored=19 status=done` 结束。示例使用临时数据库，前者在同一进程中重开连接，后者会启动两个顺序运行的子进程。安装包也提供 `jiuliu-agent-flow` 命令，与 `python -m jiuliu_agent_flow` 等效。
 
 ### 打开模拟企业工作台
 
-工作台还需要 `jiuliu_knowledge-0.3.0-py3-none-any.whl`。在上述同一虚拟环境中执行以下命令。
+工作台还需要 `jiuliu_knowledge-0.4.0-py3-none-any.whl`。在上述同一虚拟环境中执行以下命令。
 
 ```sh
-python -m pip install --no-index --no-deps ./jiuliu_knowledge-0.3.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./jiuliu_knowledge-0.4.0-py3-none-any.whl
 python -m jiuliu_agent_flow.studio
 ```
 

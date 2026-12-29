@@ -1,6 +1,6 @@
 # 给工作台接入自己的模型
 
-[0.3.0 联合工作台](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.3.0)默认离线。在解压后的 `JiuliuStudio` 目录双击 `Start.cmd`，或在 macOS、Linux 执行 `sh Start.command`。已经安装两个同版本 wheel 的开发者也可执行 `jiuliu-studio`。查证、核验、退回、验收和知识检索都可以在本机完成。模型只为人提供建议，回答不会写入文档、任务回执、核验结论或验收记录。
+[0.4.0 联合工作台](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/releases/tag/v0.4.0)默认离线。在解压后的 `JiuliuStudio` 目录双击 `Start.cmd`，或在 macOS、Linux 执行 `sh Start.command`。已经安装两个同版本 wheel 的开发者也可执行 `jiuliu-studio`。查证、核验、退回、验收和知识检索都可以在本机完成。模型只为人提供建议，回答不会写入文档、任务回执、核验结论或验收记录。
 
 工作台支持提供 **OpenAI 兼容 Chat Completions** 接口的本机或企业服务。采用标准库发送非流式请求，无需另装模型 SDK。工作台不会替你安装模型、启动推理服务或申请账号。
 
@@ -82,7 +82,7 @@ JIULIU_MODEL_URL=http://127.0.0.1:8080/v1 JIULIU_MODEL_NAME=local-instruct sh St
 python -m unittest discover -s tests -p "test_model*.py" -v
 ```
 
-[协议测试](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.3.0/tests/test_model.py)覆盖授权、会话隔离、替代关系、出处回查、请求内容、重定向、超时、失败与本地任务状态。测试只验证接入协议和流程边界，回答质量需用实际选择的模型评估。
+[协议测试](https://github.com/jiuliuaiceo-spec/jiuliu-agent-flow-community/blob/v0.4.0/tests/test_model.py)覆盖授权、会话隔离、替代关系、出处回查、请求内容、重定向、超时、失败与本地任务状态。测试只验证接入协议和流程边界，回答质量需用实际选择的模型评估。
 
 
 ## 研判边界

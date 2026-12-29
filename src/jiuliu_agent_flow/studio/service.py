@@ -127,7 +127,12 @@ def verify_sources(kb, case):
 
 
 class Studio:
-    def __init__(self, location, ledger=None):
+    def __init__(self, location, ledger=None, *, root=None, sid="", profile=None):
+        self.root = root or self
+        self.sid = sid
+        self.profile = profile
+        self.spaces = {}
+        self.shared = ledger
         home = Path(location)
         home.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
@@ -141,7 +146,7 @@ class Studio:
             mode = self.load(db, "engine") or ("sqlite" if self.flow.exists() else self.engine)
             require(mode == self.engine, "本目录已绑定另一任务引擎。请选择单独的数据目录。")
             self.save(db, "engine", mode)
-            if self.load(db, "seed") is None:
+            if not self.sid and self.load(db, "seed") is None:
                 known = set(kb.documents())
                 for key, text in SAMPLES.items():
                     if key not in known:
@@ -149,6 +154,22 @@ class Studio:
                 self.save(db, "seed", True)
             with self.ledger() as f:
                 self.resume(db, kb, f)
+
+    def space(self, sid):
+        if not sid:
+            return self.root
+        from .company import companies
+        with self.root.lock:
+            require(type(sid) is str and re.fullmatch("[a-f0-9]{16}", sid), "企业编号无效。")
+            if sid not in self.root.spaces:
+                profile = companies(self.root).get(sid)
+                require(profile, "请选择已有企业。")
+                self.root.spaces[sid] = Studio(self.root.index.parent / "spaces" / sid,
+                                               self.root.shared, root=self.root, sid=sid, profile=profile)
+            return self.root.spaces[sid]
+
+    def templates(self, db):
+        return (self.load(db, "rules") or {}) if self.sid else TEMPLATES
 
     def connect(self):
         return sqlite3.connect(self.index, isolation_level=None)
@@ -172,6 +193,9 @@ class Studio:
         stale = not current_evidence(kb, record.get("versions", {}))
         stage = ("done" if state["terminal"] else "review" if "decision" in record
                  else "check" if "sources" in record else "research" if "provided" in record else "employee")
+        if "rule" in case:
+            from .company import valid
+            stale = stale or not valid(kb, case["rule"])
         return dict(case, turn=turn, stage=stage, state=state, history=flow.history(job),
                     result=record, stale=stale, advice=(old or {}).get("reason", ""),
                     previous=old or {}, earlier=[self.load(db, f"round/{job}/{n}") for n in range(1, turn)])
@@ -196,13 +220,27 @@ class Studio:
         for key in kb.documents():
             title = next((s.strip().lstrip("# ") for s in kb.read(key).splitlines() if s.strip()), key)
             docs.append(dict(id=key, title=title[:60], version=version(kb, key)))
-        return dict(jobs=jobs, current=cur, docs=docs, templates=TEMPLATES, engine=self.engine, missing=missing,
+        from .company import companies
+        return dict(sid=self.sid, company=self.profile, companies=companies(self),
+                    agents=self.load(db, "agents") or {}, jobs=jobs, current=cur, docs=docs, templates=self.templates(db), engine=self.engine, missing=missing,
                     edges=kb.graph(limit=200), kinds=KINDS)
 
     def request(self, op, data):
         require(isinstance(data, dict), "请求格式不正确。")
+        from . import company
+        if op == "company":
+            return company.register(self, data)
         with self.lock, closing(self.connect()) as db, Library(self.lib) as kb, self.ledger() as flow:
             self.resume(db, kb, flow)
+            if op == "batch":
+                return company.upload(kb, data)
+            if self.sid:
+                if op == "agent":
+                    return company.agent(self, db, kb, data)
+                if op == "workflow":
+                    return company.workflow(self, db, kb, data)
+                if op == "suggest":
+                    return company.suggest(kb, field(data, "source", 80))
             if op == "state":
                 return self.snapshot(db, kb, flow, field(data, "job", 48, True))
             if op == "doc":
@@ -225,14 +263,20 @@ class Studio:
             job = field(data, "job", 48)
             require(re.fullmatch(r"QY-[0-9a-f]{12}", job), "任务编号不正确。")
             if op == "create":
+                templates = self.templates(db)
                 if self.load(db, "case/" + job):
                     c = self.load(db, "case/" + job)
                     require(c["title"] == data.get("title", "").strip() and c["template"] == data.get("template"),
                             "任务号已使用，请刷新。")
+                    if self.sid:
+                        require(data.get("applicant") == c["applicant"] and data.get("amount") == c["amount"],
+                                "任务号已使用，请刷新。")
                     return self.snapshot(db, kb, flow, job)
-                require(data.get("template") in TEMPLATES, "请选择任务模板。")
+                require(data.get("template") in templates, "请选择任务模板。")
                 cmd = dict(job=job, op=op, turn=1, case=dict(job=job, template=data["template"],
                                                              title=field(data, "title", 80)))
+                if self.sid:
+                    cmd["case"].update(company.bind(kb, templates[data["template"]], data))
             else:
                 case = self.case_data(db, kb, flow, job)
                 turn = case["turn"]
@@ -244,13 +288,16 @@ class Studio:
                 cmd = dict(job=job, op=op, turn=turn)
                 if op == "employee":
                     provided = data.get("provided")
-                    items = TEMPLATES[case["template"]]["items"]
+                    rule = case["rule"] if self.sid else TEMPLATES[case["template"]]
+                    items = rule["items"]
                     require(type(provided) is list and all(v in items for v in provided), "材料清单不正确。")
                     cmd["provided"] = [v for v in items if v in provided]
                     cmd["note"] = field(data, "note", 380, True)
                 if op == "return":
                     cmd["reason"] = field(data, "reason", 380)
                 if op == "accept":
+                    if self.sid:
+                        cmd.update(company.sign(case, data))
                     require(not case["stale"], "依据已更新，请退回并按新版复核。")
                     require(case["result"]["decision"] == "ready", "材料或依据不完整，请先退回。")
             self.save(db, "pending", cmd)
@@ -305,6 +352,9 @@ class Studio:
                 emit(node, "resubmitted")
                 emit(node, "dispatched", revision=rev + 1)
         elif op == "accept":
+            if self.sid:
+                snapshot.update(signer=cmd["signer"], role=cmd["role"])
+                self.save(db, key, snapshot)
             for node in NODES:
                 emit(node, "reviewed", job + "-review-" + str(rev))
                 emit(node, "feedback", job + "-accepted-" + str(rev))
@@ -316,14 +366,16 @@ class Studio:
                 snapshot.update(provided=cmd["provided"], note=cmd["note"])
                 materials = "、".join(cmd["provided"]) or "无"
                 note = " ".join(cmd["note"].splitlines())
+                rule = case["rule"] if self.sid else TEMPLATES[case["template"]]
                 body = (f"# {job} 材料单 · 第 {rev} 轮\n\n"
                         f"已提交材料：{materials}。\n补充说明：{note or '无'}\n\n"
-                        f"引用：{TEMPLATES[case['template']]['anchor']}\n岗位：车队专员")
+                        f"引用：{rule['anchor']}\n岗位：{rule.get('submit','车队专员')}")
                 if job not in kb.documents() or kb.read(job) != body:
                     kb.put(job, body, expected=rev-1)
                 snapshot["submission"] = dict(key=job, version=version(kb, job))
             elif op == "research":
-                snapshot.update(verify_sources(kb, case))
+                from .company import evidence
+                snapshot.update(evidence(kb, case) if self.sid else verify_sources(kb, case))
             elif op == "check":
                 # Re-read every cited paragraph. An old quote is genuine but can be obsolete.
                 valid = all(kb.cite(row["citation"])["excerpt"] == row["excerpt"]
